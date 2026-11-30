@@ -18,7 +18,7 @@ spec:
       - nav:pensjon/simulering/alderspensjonogprivatafp
       - nav:pensjon/v3/alderspensjon
   endpoints:
-    - path: /deprecated-pensjonssimulator/v0/simuler-afp-etterfulgt-av-alderspensjon
+    - path: /pensjonssimulator/v0/simuler-afp-etterfulgt-av-alderspensjon
       method: POST
       forwardHeaders:
         - Authorization
@@ -27,7 +27,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v0/simuler-afp-etterfulgt-av-alderspensjon
       timeout: 40s
-    - path: /deprecated-pensjonssimulator/v3/simuler-alderspensjon-privat-afp
+    - path: /pensjonssimulator/v3/simuler-alderspensjon-privat-afp
       method: POST
       forwardHeaders:
         - Authorization
@@ -36,7 +36,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v3/simuler-alderspensjon-privat-afp
       timeout: 40s
-    - path: /deprecated-pensjonssimulator/v2/simuler-alderspensjon-privat-afp
+    - path: /pensjonssimulator/v2/simuler-alderspensjon-privat-afp
       method: POST
       forwardHeaders:
         - Authorization
@@ -45,7 +45,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v2/simuler-alderspensjon-privat-afp
       timeout: 40s
-    - path: /deprecated-simuler/alderspensjon/v3
+    - path: /simuler/alderspensjon/v3
       method: POST
       timeout: 60s
       forwardHeaders:
@@ -56,7 +56,7 @@ spec:
         - hentFullAPListe
       backendHost: http://pensjonssimulator
       backendPath: /api/v3/simuler-alderspensjon
-    - path: /deprecated-pensjonssimulator/v4/simuler-alderspensjon
+    - path: /pensjonssimulator/v4/simuler-alderspensjon
       method: POST
       forwardHeaders:
         - Authorization
@@ -65,7 +65,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v4/simuler-alderspensjon
       timeout: 40s
-    - path: /deprecated-pensjonssimulator/v1/simuler-folketrygdbeholdning
+    - path: /pensjonssimulator/v1/simuler-folketrygdbeholdning
       method: POST
       forwardHeaders:
         - Authorization
@@ -74,7 +74,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v1/simuler-folketrygdbeholdning
       timeout: 40s
-    - path: /deprecated-pensjonssimulator/v0/simuler-folketrygdberegnet-afp
+    - path: /pensjonssimulator/v0/simuler-folketrygdberegnet-afp
       method: POST
       forwardHeaders:
         - Authorization
@@ -83,7 +83,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v0/simuler-folketrygdberegnet-afp
       timeout: 40s
-    - path: /deprecated-pensjonssimulator/v1/tidligst-mulig-uttak
+    - path: /pensjonssimulator/v1/tidligst-mulig-uttak
       method: POST
       forwardHeaders:
         - Authorization
@@ -93,11 +93,11 @@ spec:
       backendPath: /api/v1/tidligst-mulig-uttak
       timeout: 40s
   openEndpoints:
-    - path: /deprecated-pensjonssimulator/v1/status
+    - path: /pensjonssimulator/v1/status
       method: GET
       backendHost: http://pensjonssimulator
       backendPath: /api/v1/status
-    - path: /deprecated-pensjonssimulator/api-dokumentasjon
+    - path: /pensjonssimulator/api-dokumentasjon
       method: GET
       backendHost: http://pensjonssimulator
       backendPath: /v3/api-docs

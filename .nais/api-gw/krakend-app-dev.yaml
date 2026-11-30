@@ -18,7 +18,7 @@ spec:
     mountPath: /etc/krakend
   image: {{image}}
   ingresses:
-  - https://pensjon-gw.ekstern.dev.nav.no/psim
+  - https://pensjon-gw.ekstern.dev.nav.no/psim/
   liveness:
     initialDelay: 20
     path: /__health

@@ -143,11 +143,12 @@ spec:
           namespace: pensjon-q2
           cluster: dev-fss
         - application: pensjonskalkulator-backend
+        - application: pensjonssimulator-end-to-end-tester
+        - application: pensjonssimulator-gw
         - application: azure-token-generator # dev only
           namespace: nais
         - application: tokenx-token-generator # dev only
           namespace: nais
-        - application: pensjonssimulator-end-to-end-tester
     outbound:
       rules:
         - application: pdl-api

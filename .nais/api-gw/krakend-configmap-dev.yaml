@@ -167,7 +167,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/psim/alderspensjon/v3",
+          "endpoint": "/simuler/alderspensjon/v3",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [

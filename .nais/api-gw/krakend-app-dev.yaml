@@ -19,7 +19,8 @@ spec:
   image: {{image}}
   ingresses:
   - https://pensjon-gw.ekstern.dev.nav.no/psim/
-  - https://pensjon-gw.ekstern.dev.nav.no/psim2/
+  - https://pensjon-gw.ekstern.dev.nav.no/simuler/alderspensjon/
+  - https://pensjon-q2-gw.ekstern.dev.nav.no/simuler/alderspensjon/
   liveness:
     initialDelay: 20
     path: /__health

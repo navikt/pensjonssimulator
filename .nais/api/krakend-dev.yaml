@@ -17,11 +17,11 @@ spec:
     hosts:
       - host: pensjon-gw.ekstern.dev.nav.no
         paths:
-          - path: /simuler/alderspensjon/
+          - path: /deprecated-simuler/alderspensjon/
             pathType: Prefix
           - path: /pensjonssimulator/
             pathType: Prefix
       - host: pensjon-q2-gw.ekstern.dev.nav.no
         paths:
-          - path: /simuler/alderspensjon/
+          - path: /deprecated-simuler/alderspensjon/
             pathType: Prefix

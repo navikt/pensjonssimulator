@@ -19,7 +19,7 @@ spec:
   image: {{image}}
   ingresses:
   - https://pensjon-gw.ekstern.dev.nav.no/pensjonssimulator
-  - https://pensjonssimulator-gw.ekstern.dev.nav.no
+  - https://pensjon-gw.ekstern.dev.nav.no/simuler
   liveness:
     initialDelay: 20
     path: /__health

@@ -167,7 +167,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/simuler/alderspensjon/v3",
+          "endpoint": "/alderspensjon/v3",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -185,8 +185,7 @@ data:
               "jwk_url": "https://test.maskinporten.no/jwk",
               "issuer": "https://test.maskinporten.no/",
               "scopes": [
-                "nav:pensjonssimulator:simulering",
-                "nav:pensjon/simulering.read"
+                "nav:pensjon/v3/alderspensjon"
               ],
               "scopes_key": "scope"
             },

@@ -1,0 +1,378 @@
+apiVersion: v1
+data:
+  krakend.json: |
+    {
+      "$schema": "https://www.krakend.io/schema/v3.0/krakend.json",
+      "version": 4,
+      "extra_config": {
+        "router": {
+          "@comment": "The health endpoint checks do not show in the logs",
+          "logger_skip_paths": [
+            "/__health"
+          ]
+        },
+        "telemetry/opentelemetry": {
+          "service_name": "krakend_prometheus_service",
+          "metric_reporting_period": 1,
+          "exporters": {
+            "prometheus": [
+              {
+                "name": "krakend_app",
+                "port": 9090,
+                "process_metrics": true,
+                "go_metrics": true
+              }
+            ]
+          },
+          "layers": {
+            "global": {
+              "disable_metrics": false,
+              "disable_traces": false,
+              "disable_propagation": false
+            },
+            "proxy": {
+              "disable_metrics": false,
+              "disable_traces": false
+            },
+            "backend": {
+              "metrics": {
+                "disable_stage": false,
+                "round_trip": true,
+                "read_payload": true,
+                "detailed_connection": true
+              },
+              "traces": {
+                "disable_stage": false,
+                "round_trip": true,
+                "read_payload": true,
+                "detailed_connection": true
+              }
+            }
+          },
+          "skip_paths": [
+            "/foo/{bar}"
+          ]
+        }
+      },
+      "endpoints": [
+        {
+          "endpoint": "/v1/status",
+          "method": "GET",
+          "output_encoding": "no-op",
+          "extra_config": {},
+          "backend": [
+            {
+              "method": "GET",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v1/status",
+              "encoding": "no-op"
+            }
+          ]
+        },
+        {
+          "endpoint": "/api-dokumentasjon",
+          "method": "GET",
+          "output_encoding": "no-op",
+          "extra_config": {},
+          "backend": [
+            {
+              "method": "GET",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/v3/api-docs",
+              "encoding": "no-op"
+            }
+          ]
+        },
+        {
+          "endpoint": "/v0/simuler-afp-etterfulgt-av-alderspensjon",
+          "method": "POST",
+          "output_encoding": "no-op",
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjonssimulator:simulering",
+                "nav:pensjon/simulering.read"
+              ],
+              "scopes_key": "scope"
+            },
+            "qos/ratelimit/router": {
+              "max_rate": 400,
+              "client_max_rate": 200,
+              "every": "60s"
+            }
+          },
+          "backend": [
+            {
+              "method": "POST",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v0/simuler-afp-etterfulgt-av-alderspensjon",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        },
+        {
+          "endpoint": "/v2/simuler-alderspensjon-privat-afp",
+          "method": "POST",
+          "output_encoding": "no-op",
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjon/simulering/alderspensjonogprivatafp"
+              ],
+              "scopes_key": "scope"
+            },
+            "qos/ratelimit/router": {
+              "max_rate": 400,
+              "client_max_rate": 200,
+              "every": "60s"
+            }
+          },
+          "backend": [
+            {
+              "method": "POST",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v2/simuler-alderspensjon-privat-afp",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        },
+        {
+          "endpoint": "/simuler/alderspensjon/v3",
+          "method": "POST",
+          "output_encoding": "no-op",
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id",
+            "tp-nr",
+            "hentFullAPListe"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjonssimulator:simulering",
+                "nav:pensjon/simulering.read"
+              ],
+              "scopes_key": "scope"
+            },
+            "qos/ratelimit/router": {
+              "max_rate": 400,
+              "client_max_rate": 200,
+              "every": "60s"
+            }
+          },
+          "backend": [
+            {
+              "method": "POST",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v3/simuler-alderspensjon",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        },
+        {
+          "endpoint": "/v4/simuler-alderspensjon",
+          "method": "POST",
+          "output_encoding": "no-op",
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjonssimulator:simulering",
+                "nav:pensjon/simulering.read"
+              ],
+              "scopes_key": "scope"
+            },
+            "qos/ratelimit/router": {
+              "max_rate": 400,
+              "client_max_rate": 200,
+              "every": "60s"
+            }
+          },
+          "backend": [
+            {
+              "method": "POST",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v4/simuler-alderspensjon",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        },
+        {
+          "endpoint": "/v1/simuler-folketrygdbeholdning",
+          "method": "GET",
+          "output_encoding": "no-op",
+          "input_query_strings": [
+            "fom"
+          ],
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id",
+            "fnr",
+            "tp-nr"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjonssimulator:simulering",
+                "nav:pensjon/simulering.read"
+              ],
+              "scopes_key": "scope"
+            },
+            "qos/ratelimit/router": {
+              "max_rate": 400,
+              "client_max_rate": 200,
+              "every": "60s"
+            }
+          },
+          "backend": [
+            {
+              "method": "GET",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v1/simuler-folketrygdbeholdning",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        },
+        {
+          "endpoint": "/v0/simuler-folketrygdberegnet-afp",
+          "method": "POST",
+          "output_encoding": "no-op",
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjonssimulator:simulering",
+                "nav:pensjon/simulering.read"
+              ],
+              "scopes_key": "scope"
+            },
+            "qos/ratelimit/router": {
+              "max_rate": 400,
+              "client_max_rate": 200,
+              "every": "60s"
+            }
+          },
+          "backend": [
+            {
+              "method": "POST",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v0/simuler-folketrygdberegnet-afp",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        },
+        {
+          "endpoint": "/v1/tidligst-mulig-uttak",
+          "method": "POST",
+          "output_encoding": "no-op",
+          "input_headers": [
+            "Authorization",
+            "Content-Type",
+            "X-Request-Id"
+          ],
+          "extra_config": {
+            "auth/validator": {
+              "operation_debug": false,
+              "alg": "RS256",
+              "cache": true,
+              "jwk_url": "https://test.maskinporten.no/jwk",
+              "issuer": "https://test.maskinporten.no/",
+              "scopes": [
+                "nav:pensjonssimulator:simulering",
+                "nav:pensjon/simulering.read"
+              ],
+              "scopes_key": "scope"
+            }
+          },
+          "backend": [
+            {
+              "method": "POST",
+              "host": [
+                "http://pensjonssimulator"
+              ],
+              "url_pattern": "/api/v1/tidligst-mulig-uttak",
+              "encoding": "no-op"
+            }
+          ],
+          "timeout": "60s"
+        }
+      ]
+    }
+kind: ConfigMap
+metadata:
+  annotations:
+    reloader.stakater.com/match: "true"
+  name: pensjonssimulator-gw-config
+  namespace: pensjonskalkulator

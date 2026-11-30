@@ -72,7 +72,7 @@ data:
           ]
         },
         {
-          "endpoint": "/api-dokumentasjon",
+          "endpoint": "/psim2/api-dokumentasjon",
           "method": "GET",
           "output_encoding": "no-op",
           "extra_config": {},
@@ -88,7 +88,7 @@ data:
           ]
         },
         {
-          "endpoint": "/v0/simuler-afp-etterfulgt-av-alderspensjon",
+          "endpoint": "/psim/v0/simuler-afp-etterfulgt-av-alderspensjon",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -128,7 +128,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/v2/simuler-alderspensjon-privat-afp",
+          "endpoint": "/psim/v2/simuler-alderspensjon-privat-afp",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -167,7 +167,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/alderspensjon/v3",
+          "endpoint": "/psim/alderspensjon/v3",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -208,7 +208,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/v4/simuler-alderspensjon",
+          "endpoint": "/psim/v4/simuler-alderspensjon",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -248,7 +248,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/v1/simuler-folketrygdbeholdning",
+          "endpoint": "/psim/v1/simuler-folketrygdbeholdning",
           "method": "GET",
           "output_encoding": "no-op",
           "input_query_strings": [
@@ -293,7 +293,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/v0/simuler-folketrygdberegnet-afp",
+          "endpoint": "/psim/v0/simuler-folketrygdberegnet-afp",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -333,7 +333,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/v1/tidligst-mulig-uttak",
+          "endpoint": "/psim/v1/tidligst-mulig-uttak",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [

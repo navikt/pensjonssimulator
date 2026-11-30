@@ -56,7 +56,7 @@ data:
       },
       "endpoints": [
         {
-          "endpoint": "/v1/status",
+          "endpoint": "/psim/v1/status",
           "method": "GET",
           "output_encoding": "no-op",
           "extra_config": {},

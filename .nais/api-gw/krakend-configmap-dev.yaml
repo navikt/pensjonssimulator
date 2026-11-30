@@ -56,7 +56,7 @@ data:
       },
       "endpoints": [
         {
-          "endpoint": "/psim/v1/status",
+          "endpoint": "/pensjonssimulator/v1/status",
           "method": "GET",
           "output_encoding": "no-op",
           "extra_config": {},
@@ -72,7 +72,7 @@ data:
           ]
         },
         {
-          "endpoint": "/psim2/api-dokumentasjon",
+          "endpoint": "/pensjonssimulator/api-dokumentasjon",
           "method": "GET",
           "output_encoding": "no-op",
           "extra_config": {},
@@ -88,7 +88,7 @@ data:
           ]
         },
         {
-          "endpoint": "/psim/v0/simuler-afp-etterfulgt-av-alderspensjon",
+          "endpoint": "/pensjonssimulator/v0/simuler-afp-etterfulgt-av-alderspensjon",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -128,7 +128,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/psim/v2/simuler-alderspensjon-privat-afp",
+          "endpoint": "/pensjonssimulator/v2/simuler-alderspensjon-privat-afp",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -208,7 +208,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/psim/v4/simuler-alderspensjon",
+          "endpoint": "/pensjonssimulator/v4/simuler-alderspensjon",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -248,7 +248,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/psim/v1/simuler-folketrygdbeholdning",
+          "endpoint": "/pensjonssimulator/v1/simuler-folketrygdbeholdning",
           "method": "GET",
           "output_encoding": "no-op",
           "input_query_strings": [
@@ -293,7 +293,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/psim/v0/simuler-folketrygdberegnet-afp",
+          "endpoint": "/pensjonssimulator/v0/simuler-folketrygdberegnet-afp",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [
@@ -333,7 +333,7 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/psim/v1/tidligst-mulig-uttak",
+          "endpoint": "/pensjonssimulator/v1/tidligst-mulig-uttak",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [

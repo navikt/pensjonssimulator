@@ -173,9 +173,7 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id",
-            "tp-nr",
-            "hentFullAPListe"
+            "X-Request-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -249,17 +247,12 @@ data:
         },
         {
           "endpoint": "/pensjonssimulator/v1/simuler-folketrygdbeholdning",
-          "method": "GET",
+          "method": "POST",
           "output_encoding": "no-op",
-          "input_query_strings": [
-            "fom"
-          ],
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id",
-            "fnr",
-            "tp-nr"
+            "X-Request-Id"
           ],
           "extra_config": {
             "auth/validator": {

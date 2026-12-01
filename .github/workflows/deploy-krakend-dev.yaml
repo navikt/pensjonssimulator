@@ -4,7 +4,7 @@ on:
     branches:
       - sandbox
     paths:
-      - Dockerfile-KrakenD
+      - .docker/Dockerfile-KrakenD
       - .nais/api-gw/krakend-app-dev.yaml
       - .nais/api-gw/krakend-configmap-dev.yaml
       - .github/workflows/deploy-krakend-dev.yaml

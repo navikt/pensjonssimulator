@@ -59,6 +59,10 @@ data:
           "endpoint": "/pensjonssimulator/v1/status",
           "method": "GET",
           "output_encoding": "no-op",
+          "input_headers": [
+            "X-Request-Id",
+            "Nav-Call-Id"
+          ],
           "extra_config": {},
           "backend": [
             {
@@ -75,6 +79,10 @@ data:
           "endpoint": "/pensjonssimulator/api-dokumentasjon",
           "method": "GET",
           "output_encoding": "no-op",
+          "input_headers": [
+            "X-Request-Id",
+            "Nav-Call-Id"
+          ],
           "extra_config": {},
           "backend": [
             {
@@ -94,7 +102,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -134,7 +143,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -173,7 +183,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -212,7 +223,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -252,7 +264,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -292,7 +305,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {
@@ -332,7 +346,8 @@ data:
           "input_headers": [
             "Authorization",
             "Content-Type",
-            "X-Request-Id"
+            "X-Request-Id",
+            "Nav-Call-Id"
           ],
           "extra_config": {
             "auth/validator": {

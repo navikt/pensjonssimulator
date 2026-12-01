@@ -288,7 +288,7 @@ data:
           },
           "backend": [
             {
-              "method": "GET",
+              "method": "POST",
               "host": [
                 "http://pensjonssimulator"
               ],

@@ -1,0 +1,4 @@
+# Speiler det offisielle KrakenD-imaget slik at Nais kan bygge/pushe det til
+# teamets GAR-repository via nais/docker-build-push, som gir SBOM + Salsa-
+# attestasjon automatisk. KrakenD kjøres uendret — ingen egen logikk her.
+FROM krakend:3.0.3

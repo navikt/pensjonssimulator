@@ -1,0 +1,36 @@
+name: Deploy KrakenD prod
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .docker/Dockerfile-KrakenD
+      - .nais/api-gw/krakend-app-prod.yaml
+      - .nais/api-gw/krakend-configmap-prod.yaml
+      - .github/workflows/deploy-krakend-prod.yaml
+
+jobs:
+  deploy-prod:
+    name: Deploy KrakenD prod
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Nais docker-build
+        uses: nais/docker-build-push@6394144a53cad0332745f24a8302f5efaf81719a
+        id: docker-build-push
+        with:
+          dockerfile: .docker/Dockerfile-KrakenD
+          team: pensjonskalkulator
+          tag: pensjonssimulator-gw-prod
+
+      - name: Deploy to prod-gcp
+        uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
+        env:
+          CLUSTER: prod-gcp
+          RESOURCE: .nais/api-gw/krakend-configmap-prod.yaml,.nais/api-gw/krakend-app-prod.yaml
+          IMAGE: ${{ steps.docker-build-push.outputs.image }}
+          TELEMETRY: ${{ steps.docker-build-push.outputs.telemetry }}

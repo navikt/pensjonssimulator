@@ -36,7 +36,7 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v2/simuler-alderspensjon-privat-afp
       timeout: 60s
-    - path: /simuler/alderspensjon/v3
+    - path: /simuler/alderspensjon/v3-erstattet
       method: POST
       timeout: 60s
       forwardHeaders:

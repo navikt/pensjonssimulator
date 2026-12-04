@@ -27,15 +27,6 @@ spec:
       backendHost: http://pensjonssimulator
       backendPath: /api/v0/simuler-afp-etterfulgt-av-alderspensjon
       timeout: 40s
-    - path: /deprecated-pensjonssimulator/v3/simuler-alderspensjon-privat-afp
-      method: POST
-      forwardHeaders:
-        - Authorization
-        - Content-Type
-        - X-Request-Id
-      backendHost: http://pensjonssimulator
-      backendPath: /api/v3/simuler-alderspensjon-privat-afp
-      timeout: 40s
     - path: /deprecated-pensjonssimulator/v2/simuler-alderspensjon-privat-afp
       method: POST
       forwardHeaders:

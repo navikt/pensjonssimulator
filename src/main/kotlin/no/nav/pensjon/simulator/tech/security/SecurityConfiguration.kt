@@ -60,8 +60,6 @@ class SecurityConfiguration {
                         "/api/v1/tidligst-mulig-uttak",
                     )
                     .hasAnyAuthority("scope:simuler-alderspensjon")
-                    .requestMatchers(HttpMethod.POST, "/api/v3/simuler-alderspensjon-privat-afp")
-                    .hasAnyAuthority("scope:simuler-alderspensjon-og-privat-afp")
                     .requestMatchers(HttpMethod.POST, "/api/v2/simuler-alderspensjon-privat-afp")
                     .hasAnyAuthority("scope:simuler-alderspensjon-og-privat-afp")
                     .anyRequest().authenticated()

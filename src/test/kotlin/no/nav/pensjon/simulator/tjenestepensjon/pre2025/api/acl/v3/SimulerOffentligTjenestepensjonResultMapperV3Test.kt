@@ -7,7 +7,7 @@ import no.nav.pensjon.simulator.core.util.toNorwegianDate
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Feilkode
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjenestepensjonResult
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Utbetalingsperiode
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.YtelseCode
+import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Ytelsestype
 import java.time.LocalDate
 
 class SimulerOffentligTjenestepensjonResultMapperV3Test : FunSpec({
@@ -17,13 +17,13 @@ class SimulerOffentligTjenestepensjonResultMapperV3Test : FunSpec({
         arligUtbetaling: Double = 250000.0,
         datoFom: LocalDate = LocalDate.of(2030, 1, 1),
         datoTom: LocalDate? = LocalDate.of(2040, 12, 31),
-        ytelsekode: YtelseCode? = YtelseCode.AP
+        ytelsekode: Ytelsestype? = Ytelsestype.ALDERSPENSJON
     ) = Utbetalingsperiode(
         uttaksgrad = uttaksgrad,
-        arligUtbetaling = arligUtbetaling,
-        datoFom = datoFom,
-        datoTom = datoTom,
-        ytelsekode = ytelsekode
+        aarligUtbetaling = arligUtbetaling,
+        fom = datoFom,
+        tom = datoTom,
+        ytelsestype = ytelsekode
     )
 
     fun result(
@@ -149,7 +149,7 @@ class SimulerOffentligTjenestepensjonResultMapperV3Test : FunSpec({
         val dto = SimulerOffentligTjenestepensjonResultMapperV3.toDto(
             result(
                 utbetalingsperiodeListe = listOf(
-                    utbetalingsperiode(ytelsekode = YtelseCode.AP)
+                    utbetalingsperiode(ytelsekode = Ytelsestype.ALDERSPENSJON)
                 )
             )
         )

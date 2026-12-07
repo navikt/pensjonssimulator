@@ -9,16 +9,14 @@ import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjeneste
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.BrukerKvalifisererIkkeTilTjenestepensjonException
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.Pre2025TjenestepensjonService
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.TjenestepensjonSimuleringPre2025Spec
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.stillingsprosent.StillingsprosentService
 import org.springframework.stereotype.Component
 
 /**
- * Service for V1 and V2 in TjenestepensjonPre2025Controller.
+ * Service for V2 in TjenestepensjonPre2025Controller.
  */
 @Component
 class TjenestepensjonSimuleringPre2025Service(
-    private val client: TjenestepensjonsforholdClient,
-    private val stillingsprosentService: StillingsprosentService,
+    private val forholdClient: TjenestepensjonsforholdClient,
     private val simuleringService: Pre2025TjenestepensjonService
 ) {
     val log = KotlinLogging.logger { }
@@ -29,7 +27,7 @@ class TjenestepensjonSimuleringPre2025Service(
         try {
             val pid = spec.pid
 
-            val alleForhold: List<Tjenestepensjonsordning> = client.findAlleTpForhold(pid)
+            val alleForhold: List<Tjenestepensjonsordning> = forholdClient.findAlleTpForhold(pid)
                 .mapNotNull(::tpOrdning)
 
             if (alleForhold.isEmpty()) {
@@ -44,15 +42,10 @@ class TjenestepensjonSimuleringPre2025Service(
                 return tpOrdningStoettesIkke()
             }
 
-            val stillingsprosentListe = stillingsprosentService.getStillingsprosentListe(pid, tpOrdning)
-
-            if (stillingsprosentListe.isEmpty()) {
-                log.warn { "No stillingsprosent found" }
-                throw RuntimeException("No stillingsprosent found for person")
-            }
-
             log.debug { "Request simulation from $TP_ORDNING_NAVN using REST" }
-            val response = simuleringService.simulerOffentligTjenestepensjon(spec, stillingsprosentListe, tpOrdning)
+            val response = simuleringService.simulerOffentligTjenestepensjon(
+                spec.medSisteTjenestepensjonsordningsNummer(tpNummer = tpOrdning.tpNr)
+            )
             log.debug { "Returning response: ${filterFnr(response.toString())}" }
             return response
         } catch (e: BrukerKvalifisererIkkeTilTjenestepensjonException) {
@@ -65,7 +58,7 @@ class TjenestepensjonSimuleringPre2025Service(
     }
 
     private fun tpOrdning(forhold: Tjenestepensjonsforhold): Tjenestepensjonsordning? =
-        client.findTssId(tpNr = forhold.tpNr)?.let {
+        forholdClient.findTssId(tpNr = forhold.tpNr)?.let {
             Tjenestepensjonsordning(
                 navn = forhold.navn,
                 tpNr = forhold.tpNr,

@@ -11,11 +11,6 @@ enum class EgressService(
     val purpose: String,
     val authType: AuthType = AuthType.MACHINE_INSIDE_NAV
 ) {
-    FSS_GATEWAY(
-        description = "FSS-gateway",
-        shortName = "FGW",
-        purpose = "Proxy for SOAP-kall til tjenestepensjonsordning"
-    ),
     AFP_BEHOLDNING_API(
         description = "AFP Beholdning API",
         shortName = "AFP-BEHOLDNING-API",

@@ -9,14 +9,12 @@ import io.mockk.mockk
 import no.nav.pensjon.simulator.person.Pid
 import no.nav.pensjon.simulator.tech.toggle.FeatureToggleService
 import no.nav.pensjon.simulator.tech.web.EgressException
-import no.nav.pensjon.simulator.tjenestepensjon.Tjenestepensjonsforhold
 import no.nav.pensjon.simulator.tjenestepensjon.TjenestepensjonException
+import no.nav.pensjon.simulator.tjenestepensjon.Tjenestepensjonsforhold
 import no.nav.pensjon.simulator.tjenestepensjon.forhold.client.TjenestepensjonsforholdClient
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.Pre2025TjenestepensjonService
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.SivilstandKode
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.TjenestepensjonSimuleringPre2025Spec
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.stillingsprosent.StillingsprosentService
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.stillingsprosent.Stillingsprosent
 import java.time.LocalDate
 import java.time.Month
 
@@ -35,21 +33,11 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
         inntekter = emptyList(),
         pensjonsbeholdningsperioder = emptyList(),
         simuleringsperioder = emptyList(),
-        simuleringsdata = emptyList(),
-        tpForhold = emptyList()
+        simuleringsdata = emptyList()
     )
 
     fun spkForhold(tpNr: String = "3010", navn: String = "SPK") =
         Tjenestepensjonsforhold(tpNr = tpNr, navn = navn, datoSistOpptjening = null)
-
-    fun stillingsprosent() = Stillingsprosent(
-        datoFom = LocalDate.of(2020, 1, 1),
-        datoTom = null,
-        stillingsprosent = 100.0,
-        aldersgrense = 67,
-        faktiskHovedlonn = "500000",
-        stillingsuavhengigTilleggslonn = null
-    )
 
     fun tjenestepensjonsforholdClient(
         forhold: List<Tjenestepensjonsforhold> = listOf(spkForhold()),
@@ -66,13 +54,10 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
     }
 
     fun service(
-        tpClient: TjenestepensjonsforholdClient = tjenestepensjonsforholdClient(),
-        stillingsprosentService: StillingsprosentService = mockk {
-            every { getStillingsprosentListe(pid, any()) } returns listOf(stillingsprosent())
-        },
+        forholdClient: TjenestepensjonsforholdClient = tjenestepensjonsforholdClient(),
         simuleringService: Pre2025TjenestepensjonService = mockk {
             every {
-                simulerOffentligTjenestepensjon(any(), any(), any())
+                simulerOffentligTjenestepensjon(any())
             } returns SimulerOffentligTjenestepensjonResult(
                 tpnr = "3010",
                 navnOrdning = "SPK",
@@ -80,7 +65,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             )
         }
     ) = TjenestepensjonSimuleringPre2025ForPensjonskalkulatorService(
-        tpClient, stillingsprosentService, simuleringService, featureToggleService()
+        forholdClient, simuleringService, featureToggleService()
     )
 
     // --- Happy path ---
@@ -90,7 +75,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             tpnr = "3010", navnOrdning = "SPK", utbetalingsperiodeListe = emptyList()
         )
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } returns expectedResult
+            every { simulerOffentligTjenestepensjon(any()) } returns expectedResult
         }
 
         val result = service(simuleringService = simuleringService).simuler(spec())
@@ -106,7 +91,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
     should("return ikkeMedlem when no TP-forhold found") {
         val tpClient = tjenestepensjonsforholdClient(forhold = emptyList())
 
-        val result = service(tpClient = tpClient).simuler(spec())
+        val result = service(forholdClient = tpClient).simuler(spec())
 
         with(result) {
             brukerErIkkeMedlemAvTPOrdning shouldBe true
@@ -122,7 +107,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             tssIdMap = mapOf("3010" to null)
         )
 
-        service(tpClient = tpClient).simuler(spec()).brukerErIkkeMedlemAvTPOrdning shouldBe true
+        service(forholdClient = tpClient).simuler(spec()).brukerErIkkeMedlemAvTPOrdning shouldBe true
     }
 
     // --- No supported TP-ordning ---
@@ -133,7 +118,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             tssIdMap = mapOf("9999" to "tss-9999")
         )
 
-        val result = service(tpClient = tpClient).simuler(spec())
+        val result = service(forholdClient = tpClient).simuler(spec())
 
         with(result) {
             brukerErMedlemAvTPOrdningSomIkkeStoettes shouldBe true
@@ -147,48 +132,31 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             tssIdMap = mapOf("3060" to "tss-3060")
         )
 
-        service(tpClient = tpClient).simuler(spec()).tpnr shouldBe "3010"
-    }
-
-    // --- Empty stillingsprosent ---
-
-    should("return TEKNISK_FEIL result when stillingsprosent is empty") {
-        val simuleringService = mockk<StillingsprosentService> {
-            every { getStillingsprosentListe(pid, any()) } returns emptyList()
-        }
-
-        val result = service(stillingsprosentService = simuleringService).simuler(spec())
-
-        with(result) {
-            feilkode shouldBe Feilkode.TEKNISK_FEIL
-            tpnr shouldBe "3010"
-            navnOrdning shouldBe "SPK"
-            utbetalingsperiodeListe shouldBe emptyList()
-        }
+        service(forholdClient = tpClient).simuler(spec()).tpnr shouldBe "3010"
     }
 
     // --- TjenestepensjonException: BEREGNING_GIR_NULL_UTBETALING ---
 
     should("return zero-amount perioder when SPK returns BEREGNING_GIR_NULL_UTBETALING") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } throws TjenestepensjonException(
+            every { simulerOffentligTjenestepensjon(any()) } throws TjenestepensjonException(
                 message = "oops",
                 resultat = TjenestepensjonSimuleringsresultatVedFeil(
                     feilkode = Feilkode.BEREGNING_GIR_NULL_UTBETALING,
                     utbetalingsperiodeListe = listOf(
                         Utbetalingsperiode(
-                            datoFom = LocalDate.of(2025, Month.JANUARY, 1),
-                            datoTom = LocalDate.of(2026, Month.DECEMBER, 31),
+                            fom = LocalDate.of(2025, Month.JANUARY, 1),
+                            tom = LocalDate.of(2026, Month.DECEMBER, 31),
                             uttaksgrad = 100,
-                            arligUtbetaling = 0.0,
-                            ytelsekode = YtelseCode.AFP
+                            aarligUtbetaling = 0.0,
+                            ytelsestype = Ytelsestype.AVTALEFESTET_PENSJON
                         ),
                         Utbetalingsperiode(
-                            datoFom = LocalDate.of(2027, Month.JANUARY, 1),
-                            datoTom = null,
+                            fom = LocalDate.of(2027, Month.JANUARY, 1),
+                            tom = null,
                             uttaksgrad = 100,
-                            arligUtbetaling = 0.0,
-                            ytelsekode = YtelseCode.AP
+                            aarligUtbetaling = 0.0,
+                            ytelsestype = Ytelsestype.ALDERSPENSJON
                         )
                     )
                 )
@@ -201,13 +169,13 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             feilkode shouldBe Feilkode.BEREGNING_GIR_NULL_UTBETALING
             utbetalingsperiodeListe shouldHaveSize 2
             with(utbetalingsperiodeListe[0]) {
-                arligUtbetaling shouldBe 0.0
-                ytelsekode shouldBe YtelseCode.AFP
+                aarligUtbetaling shouldBe 0.0
+                ytelsestype shouldBe Ytelsestype.AVTALEFESTET_PENSJON
             }
             with(utbetalingsperiodeListe[1]) {
-                arligUtbetaling shouldBe 0.0
-                ytelsekode shouldBe YtelseCode.AP
-                datoTom shouldBe null
+                aarligUtbetaling shouldBe 0.0
+                ytelsestype shouldBe Ytelsestype.ALDERSPENSJON
+                tom shouldBe null
             }
         }
     }
@@ -216,7 +184,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
 
     should("return result with feilkode for OPPFYLLER_IKKE_INNGANGSVILKAAR") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } throws TjenestepensjonException(
+            every { simulerOffentligTjenestepensjon(any()) } throws TjenestepensjonException(
                 message = "oops",
                 resultat = TjenestepensjonSimuleringsresultatVedFeil(
                     feilkode = Feilkode.OPPFYLLER_IKKE_INNGANGSVILKAAR
@@ -237,7 +205,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
 
     should("return result with TEKNISK_FEIL for known technical error codes") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } throws TjenestepensjonException(
+            every { simulerOffentligTjenestepensjon(any()) } throws TjenestepensjonException(
                 message = "oops",
                 resultat = TjenestepensjonSimuleringsresultatVedFeil(feilkode = Feilkode.TEKNISK_FEIL)
             )
@@ -261,7 +229,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
         }
 
         shouldThrow<EgressException> {
-            service(tpClient = tpClient).simuler(spec())
+            service(forholdClient = tpClient).simuler(spec())
         }
     }
 
@@ -269,7 +237,7 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
 
     should("rethrow EgressException when error code is undefined") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } throws EgressException(
+            every { simulerOffentligTjenestepensjon(any()) } throws EgressException(
                 """{"message":"error without code"}"""
             )
         }

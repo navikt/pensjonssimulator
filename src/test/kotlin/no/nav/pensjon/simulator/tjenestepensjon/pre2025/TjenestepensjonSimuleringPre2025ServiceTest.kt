@@ -13,8 +13,6 @@ import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.BrukerKvalifi
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.Pre2025TjenestepensjonService
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.SivilstandKode
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.TjenestepensjonSimuleringPre2025Spec
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.stillingsprosent.StillingsprosentService
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.stillingsprosent.Stillingsprosent
 import java.time.LocalDate
 
 class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
@@ -31,21 +29,11 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
         inntekter = emptyList(),
         pensjonsbeholdningsperioder = emptyList(),
         simuleringsperioder = emptyList(),
-        simuleringsdata = emptyList(),
-        tpForhold = emptyList()
+        simuleringsdata = emptyList()
     )
 
     fun tpForhold(tpNr: String = "3010", navn: String = "SPK") =
         Tjenestepensjonsforhold(tpNr = tpNr, navn = navn, datoSistOpptjening = null)
-
-    fun stillingsprosent() = Stillingsprosent(
-        datoFom = LocalDate.of(2020, 1, 1),
-        datoTom = null,
-        stillingsprosent = 100.0,
-        aldersgrense = 67,
-        faktiskHovedlonn = "500000",
-        stillingsuavhengigTilleggslonn = null
-    )
 
     fun tpForholdClient(
         tpForholdListe: List<Tjenestepensjonsforhold> = listOf(tpForhold()),
@@ -57,19 +45,16 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
 
     fun service(
         tpForholdClient: TjenestepensjonsforholdClient = tpForholdClient(),
-        stillingsprosentService: StillingsprosentService = mockk {
-            every { getStillingsprosentListe(pid, any()) } returns listOf(stillingsprosent())
-        },
         simuleringService: Pre2025TjenestepensjonService = mockk {
             every {
-                simulerOffentligTjenestepensjon(any(), any(), any())
+                simulerOffentligTjenestepensjon(any())
             } returns SimulerOffentligTjenestepensjonResult(
                 tpnr = "3010",
                 navnOrdning = "SPK",
                 utbetalingsperiodeListe = emptyList()
             )
         }
-    ) = TjenestepensjonSimuleringPre2025Service(tpForholdClient, stillingsprosentService, simuleringService)
+    ) = TjenestepensjonSimuleringPre2025Service(tpForholdClient, simuleringService)
 
     // --- Happy path ---
 
@@ -78,7 +63,7 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
             tpnr = "3010", navnOrdning = "SPK", utbetalingsperiodeListe = emptyList()
         )
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } returns expectedResult
+            every { simulerOffentligTjenestepensjon(any()) } returns expectedResult
         }
 
         service(simuleringService = simuleringService).simuler(spec()) shouldBe expectedResult
@@ -87,7 +72,7 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
     test("simuler passes stillingsprosent and spkMedlemskap to SPK service") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
             every {
-                simulerOffentligTjenestepensjon(any(), any(), any())
+                simulerOffentligTjenestepensjon(any())
             } returns SimulerOffentligTjenestepensjonResult(
                 tpnr = "3010", navnOrdning = "SPK"
             )
@@ -95,7 +80,7 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
 
         service(simuleringService = simuleringService).simuler(spec())
 
-        verify { simuleringService.simulerOffentligTjenestepensjon(any(), any(), any()) }
+        verify { simuleringService.simulerOffentligTjenestepensjon(any()) }
     }
 
     // --- No TP-forhold ---
@@ -155,24 +140,12 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
         service(tpForholdClient = tpForholdClient).simuler(spec()).tpnr shouldBe "3010"
     }
 
-    // --- Empty stillingsprosent ---
-
-    test("simuler throws RuntimeException when stillingsprosent is empty") {
-        val stillingsprosentService = mockk<StillingsprosentService> {
-            every { getStillingsprosentListe(pid, any()) } returns emptyList()
-        }
-
-        shouldThrow<RuntimeException> {
-            service(stillingsprosentService = stillingsprosentService).simuler(spec())
-        }
-    }
-
     // --- BrukerKvalifisererIkkeTilTjenestepensjonException ---
 
     test("simuler rethrows BrukerKvalifisererIkkeTilTjenestepensjonException") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
             every {
-                simulerOffentligTjenestepensjon(any(), any(), any())
+                simulerOffentligTjenestepensjon(any())
             } throws BrukerKvalifisererIkkeTilTjenestepensjonException("ikke kvalifisert")
         }
 
@@ -185,7 +158,7 @@ class TjenestepensjonSimuleringPre2025ServiceTest : FunSpec({
 
     test("simuler rethrows generic exception from SPK service") {
         val simuleringService = mockk<Pre2025TjenestepensjonService> {
-            every { simulerOffentligTjenestepensjon(any(), any(), any()) } throws RuntimeException("SPK error")
+            every { simulerOffentligTjenestepensjon(any()) } throws RuntimeException("SPK error")
         }
 
         shouldThrow<RuntimeException> {

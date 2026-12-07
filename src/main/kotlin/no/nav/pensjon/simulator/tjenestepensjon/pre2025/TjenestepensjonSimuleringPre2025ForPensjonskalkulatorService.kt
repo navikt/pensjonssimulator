@@ -3,7 +3,6 @@ package no.nav.pensjon.simulator.tjenestepensjon.pre2025
 import mu.KotlinLogging
 import no.nav.pensjon.simulator.alder.Alder
 import no.nav.pensjon.simulator.tech.env.EnvironmentUtil
-import no.nav.pensjon.simulator.tech.metric.Metrics
 import no.nav.pensjon.simulator.tech.toggle.FeatureToggleService
 import no.nav.pensjon.simulator.tech.toggle.FeatureToggleService.Companion.PEK_1490_TP_FOER_1963
 import no.nav.pensjon.simulator.tjenestepensjon.TjenestepensjonException
@@ -14,8 +13,6 @@ import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjeneste
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjenestepensjonResult.Companion.tpOrdningStoettesIkke
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.Pre2025TjenestepensjonService
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.TjenestepensjonSimuleringPre2025Spec
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.metrics.TellbarSpkResultatkode
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.stillingsprosent.StillingsprosentService
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.time.Month
@@ -26,7 +23,6 @@ import java.time.Month
 @Component
 class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorService(
     private val forholdClient: TjenestepensjonsforholdClient,
-    private val stillingsprosentService: StillingsprosentService,
     private val simuleringService: Pre2025TjenestepensjonService,
     private val featureToggleService: FeatureToggleService
 ) {
@@ -59,22 +55,9 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorService(
                 if (spec.pid.value == "25476113736") return MOCK_SPK_RESULT
             }
 
-            val stillingsprosentListe = stillingsprosentService.getStillingsprosentListe(pid, tpOrdning = tpOrdning)
-
-            if (stillingsprosentListe.isEmpty()) {
-                log.warn { "No stillingsprosent found" }
-                    .also { Metrics.countTjenestepensjonSimuleringPre2025(TellbarSpkResultatkode.INGEN_STILLINGSPROSENT) }
-
-                return SimulerOffentligTjenestepensjonResult(
-                    tpnr = tpOrdning.tpNr,
-                    navnOrdning = tpOrdning.navn,
-                    inkluderteOrdningerListe = emptyList(),
-                    feilkode = Feilkode.TEKNISK_FEIL,
-                    relevanteTpOrdninger = alleForhold.map { it.navn }
-                )
-            }
-
-            return simuleringService.simulerOffentligTjenestepensjon(spec, stillingsprosentListe, tpOrdning)
+            return simuleringService.simulerOffentligTjenestepensjon(
+                spec.medSisteTjenestepensjonsordningsNummer(tpNummer = tpOrdning.tpNr)
+            )
         } catch (e: TjenestepensjonException) {
             log.warn(e) { "Feilmelding i respons fra $TP_ORDNING_NAVN: ${e.message}" }
 
@@ -123,18 +106,18 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorService(
             resultat = TjenestepensjonSimuleringsresultatVedFeil(
                 utbetalingsperiodeListe = listOf(
                     Utbetalingsperiode(
-                        datoFom = LocalDate.of(2030, Month.FEBRUARY, 1),
-                        datoTom = LocalDate.of(2032, Month.FEBRUARY, 1),
+                        fom = LocalDate.of(2030, Month.FEBRUARY, 1),
+                        tom = LocalDate.of(2032, Month.FEBRUARY, 1),
                         uttaksgrad = 100,
-                        arligUtbetaling = 0.0,
-                        ytelsekode = YtelseCode.AFP
+                        aarligUtbetaling = 0.0,
+                        ytelsestype = Ytelsestype.AVTALEFESTET_PENSJON
                     ),
                     Utbetalingsperiode(
-                        datoFom = LocalDate.of(2032, Month.FEBRUARY, 1),
-                        datoTom = null,
+                        fom = LocalDate.of(2032, Month.FEBRUARY, 1),
+                        tom = null,
                         uttaksgrad = 100,
-                        arligUtbetaling = 0.0,
-                        ytelsekode = YtelseCode.AP
+                        aarligUtbetaling = 0.0,
+                        ytelsestype = Ytelsestype.ALDERSPENSJON
                     )
                 ),
                 feilkode = Feilkode.BEREGNING_GIR_NULL_UTBETALING
@@ -149,38 +132,38 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorService(
             utbetalingsperiodeListe = listOf(
                 Utbetalingsperiode(
                     uttaksgrad = 2,
-                    arligUtbetaling = 6979.0,
-                    datoFom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(64, 5)),
-                    datoTom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(65, 0)),
-                    ytelsekode = YtelseCode.AFP
+                    aarligUtbetaling = 6979.0,
+                    fom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(64, 5)),
+                    tom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(65, 0)),
+                    ytelsestype = Ytelsestype.AVTALEFESTET_PENSJON
                 ),
                 Utbetalingsperiode(
                     uttaksgrad = 2,
-                    arligUtbetaling = 540000.0,
-                    datoFom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(65, 0)),
-                    datoTom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 0)),
-                    ytelsekode = YtelseCode.AFP
+                    aarligUtbetaling = 540000.0,
+                    fom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(65, 0)),
+                    tom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 0)),
+                    ytelsestype = Ytelsestype.AVTALEFESTET_PENSJON
                 ),
                 Utbetalingsperiode(
                     uttaksgrad = 100,
-                    arligUtbetaling = 173376.0,
-                    datoFom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 0)),
-                    datoTom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 5)),
-                    ytelsekode = YtelseCode.AP
+                    aarligUtbetaling = 173376.0,
+                    fom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 0)),
+                    tom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 5)),
+                    ytelsestype = Ytelsestype.ALDERSPENSJON
                 ),
                 Utbetalingsperiode(
                     uttaksgrad = 100,
-                    arligUtbetaling = 167244.0,
-                    datoFom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 5)),
-                    datoTom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(68, 5)),
-                    ytelsekode = YtelseCode.AP
+                    aarligUtbetaling = 167244.0,
+                    fom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(67, 5)),
+                    tom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(68, 5)),
+                    ytelsestype = Ytelsestype.ALDERSPENSJON
                 ),
                 Utbetalingsperiode(
                     uttaksgrad = 100,
-                    arligUtbetaling = 163476.0,
-                    datoFom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(68, 5)),
-                    datoTom = null,
-                    ytelsekode = YtelseCode.AP
+                    aarligUtbetaling = 163476.0,
+                    fom = Alder.fromAlder(LocalDate.of(1961, 7, 25), Alder(68, 5)),
+                    tom = null,
+                    ytelsestype = Ytelsestype.ALDERSPENSJON
                 )
             ),
             brukerErIkkeMedlemAvTPOrdning = false,

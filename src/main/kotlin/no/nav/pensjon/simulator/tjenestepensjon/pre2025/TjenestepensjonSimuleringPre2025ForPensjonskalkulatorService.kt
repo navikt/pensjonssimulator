@@ -7,7 +7,6 @@ import no.nav.pensjon.simulator.tech.toggle.FeatureToggleService
 import no.nav.pensjon.simulator.tech.toggle.FeatureToggleService.Companion.PEK_1490_TP_FOER_1963
 import no.nav.pensjon.simulator.tjenestepensjon.TjenestepensjonException
 import no.nav.pensjon.simulator.tjenestepensjon.Tjenestepensjonsforhold
-import no.nav.pensjon.simulator.tjenestepensjon.Tjenestepensjonsordning
 import no.nav.pensjon.simulator.tjenestepensjon.forhold.client.TjenestepensjonsforholdClient
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjenestepensjonResult.Companion.ikkeMedlem
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjenestepensjonResult.Companion.tpOrdningStoettesIkke
@@ -29,61 +28,48 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorService(
     private val log = KotlinLogging.logger { }
 
     fun simuler(spec: TjenestepensjonSimuleringPre2025Spec): SimulerOffentligTjenestepensjonResult {
-        var tpOrdning: Tjenestepensjonsordning? = null
+        val forholdListe: List<Tjenestepensjonsforhold> =
+            forholdClient.findAlleTpForhold(spec.pid)
+                .filter { forholdClient.findTssId(tpNr = it.tpNr) != null }
 
-        try {
-            val pid = spec.pid
+        return when {
+            forholdListe.isEmpty() -> ikkeMedlem()
+            forholdListe.any { it.tpNr == TP_NUMMER } -> simulerTjenestepensjon(spec)
+            else -> tpOrdningStoettesIkke(relevanteTpOrdninger = forholdListe.map { it.navn })
+                .also { log.warn { "No supported TP-Ordning found" } }
+        }
+    }
 
-            val alleForhold: List<Tjenestepensjonsordning> =
-                forholdClient.findAlleTpForhold(pid).mapNotNull(::tpOrdning)
+    private fun simulerTjenestepensjon(
+        spec: TjenestepensjonSimuleringPre2025Spec
+    ): SimulerOffentligTjenestepensjonResult {
+        if (EnvironmentUtil.isDevelopment() && featureToggleService.isEnabled(PEK_1490_TP_FOER_1963)) {
+            if (spec.pid.value == "19456138058") throw MOCK_SPK_EXCEPTION1
+            if (spec.pid.value == "13426143482") throw MOCK_SPK_EXCEPTION2
+            if (spec.pid.value == "26456120872") throw MOCK_SPK_EXCEPTION3
+            if (spec.pid.value == "25476113736") return MOCK_SPK_RESULT
+        }
 
-            if (alleForhold.isEmpty()) {
-                return ikkeMedlem()
-            }
-
-            tpOrdning = alleForhold.firstOrNull { relevanteTpNumre.contains(it.tpNr) }
-
-            if (tpOrdning == null) {
-                log.warn { "No supported TP-Ordning found" }
-                return tpOrdningStoettesIkke(relevanteTpOrdninger = alleForhold.map { it.navn })
-            }
-
-            if (EnvironmentUtil.isDevelopment() && featureToggleService.isEnabled(PEK_1490_TP_FOER_1963)) {
-                if (spec.pid.value == "19456138058") throw MOCK_SPK_EXCEPTION1
-                if (spec.pid.value == "13426143482") throw MOCK_SPK_EXCEPTION2
-                if (spec.pid.value == "26456120872") throw MOCK_SPK_EXCEPTION3
-                if (spec.pid.value == "25476113736") return MOCK_SPK_RESULT
-            }
-
-            return simuleringService.simulerOffentligTjenestepensjon(
-                spec.medSisteTjenestepensjonsordningsNummer(tpNummer = tpOrdning.tpNr)
+        return try {
+            simuleringService.simulerOffentligTjenestepensjon(
+                spec.medSisteTjenestepensjonsordningsNummer(TP_NUMMER)
             )
         } catch (e: TjenestepensjonException) {
             log.warn(e) { "Feilmelding i respons fra $TP_ORDNING_NAVN: ${e.message}" }
 
-            return SimulerOffentligTjenestepensjonResult(
-                tpnr = tpOrdning!!.tpNr,
-                navnOrdning = tpOrdning.navn,
+            SimulerOffentligTjenestepensjonResult(
+                tpnr = TP_NUMMER,
+                navnOrdning = TP_ORDNING_NAVN,
                 utbetalingsperiodeListe = e.resultat.utbetalingsperiodeListe,
                 feilkode = e.resultat.feilkode
             )
         }
     }
 
-    private fun tpOrdning(forhold: Tjenestepensjonsforhold): Tjenestepensjonsordning? =
-        forholdClient.findTssId(tpNr = forhold.tpNr)?.let {
-            Tjenestepensjonsordning(
-                navn = forhold.navn,
-                tpNr = forhold.tpNr,
-                datoSistOpptjening = forhold.datoSistOpptjening,
-                tssId = it
-            )
-        }
-
     private companion object {
 
+        private const val TP_NUMMER = "3010"
         private const val TP_ORDNING_NAVN = "SPK"
-        private val relevanteTpNumre = setOf("3010", "3060")
 
         private val MOCK_SPK_EXCEPTION1 = TjenestepensjonException(
             message = "prognosekall til SPK feilet",

@@ -214,7 +214,7 @@ spec:
     - name: TJENESTEPENSJON_URL
       value: https://tp-api-q2.dev-fss-pub.nais.io
     - name: SPK_API_URL
-      value: https://test.api.spk.no
+      value: https://api.test.spk.no
     - name: SPK_TP_SIMULERING_FRA_2025_URL
       value: https://api.test.spk.no
     - name: KLP_TP_SIMULERING_FRA_2025_URL

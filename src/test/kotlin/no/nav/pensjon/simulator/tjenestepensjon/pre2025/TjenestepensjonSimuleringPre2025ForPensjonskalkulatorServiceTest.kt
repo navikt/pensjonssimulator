@@ -21,7 +21,7 @@ import java.time.Month
 class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldSpec({
 
     val pid = Pid("12345678910")
-    val foedselsdato = LocalDate.of(1963, 1, 15)
+    val foedselsdato = LocalDate.of(1963, Month.JANUARY, 15)
 
     fun spec() = TjenestepensjonSimuleringPre2025Spec(
         pid = pid,
@@ -124,15 +124,6 @@ class TjenestepensjonSimuleringPre2025ForPensjonskalkulatorServiceTest : ShouldS
             brukerErMedlemAvTPOrdningSomIkkeStoettes shouldBe true
             relevanteTpOrdninger shouldBe listOf("Annen ordning")
         }
-    }
-
-    should("find SPK membership with TP-nummer 3060") {
-        val tpClient = tjenestepensjonsforholdClient(
-            forhold = listOf(Tjenestepensjonsforhold(tpNr = "3060", navn = "SPK 3060", datoSistOpptjening = null)),
-            tssIdMap = mapOf("3060" to "tss-3060")
-        )
-
-        service(forholdClient = tpClient).simuler(spec()).tpnr shouldBe "3010"
     }
 
     // --- TjenestepensjonException: BEREGNING_GIR_NULL_UTBETALING ---

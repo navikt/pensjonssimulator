@@ -192,6 +192,8 @@ spec:
       value: dev-fss:pensjonsamhandling:tp-q1
     - name: TJENESTEPENSJON_URL
       value: https://tp-api-q1.dev-fss-pub.nais.io
+    - name: SPK_API_URL
+      value: https://api.test.spk.no
     - name: SPK_TP_SIMULERING_FRA_2025_URL
       value: https://api.test.spk.no
     - name: STOREBRAND_TP_SIMULERING_FRA_2025_URL

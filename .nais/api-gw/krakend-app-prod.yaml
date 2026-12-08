@@ -1,0 +1,30 @@
+apiVersion: nais.io/v1alpha1
+kind: Application
+metadata:
+  name: pensjonssimulator-gw
+  namespace: pensjonskalkulator
+spec:
+  accessPolicy:
+    outbound:
+      rules:
+        - application: pensjonssimulator
+      external:
+      - host: maskinporten.no
+  env:
+  - name: USAGE_DISABLE
+    value: "1"
+  filesFrom:
+  - configmap: pensjonssimulator-gw-config
+    mountPath: /etc/krakend
+  image: {{image}}
+  ingresses:
+  - https://pensjon-gw.nav.no/simuler/alderspensjon/
+  liveness:
+    initialDelay: 20
+    path: /__health
+    periodSeconds: 10
+  port: 8080
+  prometheus:
+    enabled: true
+    path: /metrics
+    port: "9090"

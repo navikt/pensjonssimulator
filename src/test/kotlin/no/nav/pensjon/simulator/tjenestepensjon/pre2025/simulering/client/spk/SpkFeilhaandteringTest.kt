@@ -8,7 +8,8 @@ import no.nav.pensjon.simulator.tjenestepensjon.TjenestepensjonException
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Feilkode
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.TjenestepensjonSimuleringsresultatVedFeil
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Utbetalingsperiode
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.YtelseCode
+import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Ytelsestype
+import org.intellij.lang.annotations.Language
 import java.time.LocalDate
 import java.time.Month
 
@@ -30,18 +31,18 @@ class SpkFeilhaandteringTest : ShouldSpec({
                 resultat shouldBe TjenestepensjonSimuleringsresultatVedFeil(
                     utbetalingsperiodeListe = listOf(
                         Utbetalingsperiode(
-                            datoFom = LocalDate.of(2030, Month.FEBRUARY, 1),
-                            datoTom = LocalDate.of(2032, Month.FEBRUARY, 1),
+                            fom = LocalDate.of(2030, Month.FEBRUARY, 1),
+                            tom = LocalDate.of(2032, Month.FEBRUARY, 1),
                             uttaksgrad = 100,
-                            arligUtbetaling = 0.0,
-                            ytelsekode = YtelseCode.AFP
+                            aarligUtbetaling = 0.0,
+                            ytelsestype = Ytelsestype.AVTALEFESTET_PENSJON
                         ),
                         Utbetalingsperiode(
-                            datoFom = LocalDate.of(2032, Month.FEBRUARY, 1),
-                            datoTom = null,
+                            fom = LocalDate.of(2032, Month.FEBRUARY, 1),
+                            tom = null,
                             uttaksgrad = 100,
-                            arligUtbetaling = 0.0,
-                            ytelsekode = YtelseCode.AP
+                            aarligUtbetaling = 0.0,
+                            ytelsestype = Ytelsestype.ALDERSPENSJON
                         )
                     ),
                     feilkode = Feilkode.BEREGNING_GIR_NULL_UTBETALING
@@ -62,6 +63,17 @@ class SpkFeilhaandteringTest : ShouldSpec({
             }.resultat shouldBe TjenestepensjonSimuleringsresultatVedFeil(
                 utbetalingsperiodeListe = emptyList(),
                 feilkode = Feilkode.OPPFYLLER_IKKE_INNGANGSVILKAAR
+            )
+        }
+    }
+
+    context("kan ikke simuleres") {
+        should("gi feilkode 'kan ikke simuleres' og ingen utbetalingsperioder") {
+            shouldThrow<TjenestepensjonException> {
+                SpkFeilhaandtering().haandterFeil(EgressException(KAN_IKKE_SIMULERES_JSON), foedselsdato)
+            }.resultat shouldBe TjenestepensjonSimuleringsresultatVedFeil(
+                utbetalingsperiodeListe = emptyList(),
+                feilkode = Feilkode.KAN_IKKE_SIMULERES
             )
         }
     }
@@ -112,3 +124,14 @@ class SpkFeilhaandteringTest : ShouldSpec({
 })
 
 private val foedselsdato = LocalDate.of(1965, Month.JANUARY, 15)
+
+@Language("JSON")
+private const val KAN_IKKE_SIMULERES_JSON = """
+{
+    "timestamp": "2026-12-07T16:27:52.786531415",
+    "errorCode": "CALC006",
+    "message": "Unable to deliver pension accrual: Det finnes ingen historikk for dette fnr",
+    "path": "/api/beregn/v2",
+    "serverCorrelationId": "734f2845-531d-49ca-a6b6-611261b22641"
+}
+"""

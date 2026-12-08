@@ -169,9 +169,6 @@ spec:
           cluster: prod-fss
         - application: pensjon-regler
           namespace: pensjon-regler
-        - application: pensjon-selvbetjening-fss-gateway
-          namespace: pensjonselvbetjening
-          cluster: prod-fss
         - application: sporingslogg
           namespace: pensjonsamhandling
           cluster: prod-fss
@@ -184,7 +181,6 @@ spec:
         - host: pensjon-pen.prod-fss-pub.nais.io
         - host: pensjon-persondata.prod-fss-pub.nais.io
         - host: pensjon-popp.prod-fss-pub.nais.io
-        - host: pensjon-selvbetjening-fss-gateway.prod-fss-pub.nais.io
         - host: pensjonskalkulator-unleash-api.nav.cloud.nais.io
         - host: sporingslogg.prod-fss-pub.nais.io
         - host: tp-api.prod-fss-pub.nais.io
@@ -192,10 +188,6 @@ spec:
         - host: api.klp.no
         - host: api.ofa.storebrand.no
   env:
-    - name: FSS_GATEWAY_SERVICE_ID
-      value: prod-fss:pensjonselvbetjening:pensjon-selvbetjening-fss-gateway
-    - name: FSS_GATEWAY_URL
-      value: https://pensjon-selvbetjening-fss-gateway.prod-fss-pub.nais.io
     - name: PEN_SERVICE_ID
       value: prod-fss:pensjondeployer:pensjon-pen
     - name: PEN_URL
@@ -226,9 +218,7 @@ spec:
       value: prod-fss:pensjonsamhandling:tp
     - name: TJENESTEPENSJON_URL
       value: https://tp-api.prod-fss-pub.nais.io
-    - name: SPK_STILLINGSPROSENT_PRE_2025_URL
-      value: https://partner-gw.spk.no:443/nav/SimulereTjenestepensjon
-    - name: SPK_TP_SIMULERING_PRE_2025_URL
+    - name: SPK_API_URL
       value: https://api.prod.spk.no
     - name: SPK_TP_SIMULERING_FRA_2025_URL
       value: https://api.prod.spk.no

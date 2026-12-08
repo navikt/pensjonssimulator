@@ -13,10 +13,9 @@ data class TjenestepensjonSimuleringPre2025Spec(
     val inntekter: List<Inntekt>,
     val pensjonsbeholdningsperioder: List<Pensjonsbeholdningsperiode>,
     val simuleringsperioder: List<Simuleringsperiode>,
-    val simuleringsdata: List<Simuleringsdata>,
-    val tpForhold: List<TpForhold>,
+    val simuleringsdata: List<Simuleringsdata>
 ) {
-    fun withTpInfo(tpNummer: String, tpForholdListe: List<TpForhold>) =
+    fun medSisteTjenestepensjonsordningsNummer(tpNummer: String) =
         TjenestepensjonSimuleringPre2025Spec(
             pid = pid,
             foedselsdato = foedselsdato,
@@ -27,8 +26,7 @@ data class TjenestepensjonSimuleringPre2025Spec(
             inntekter = inntekter,
             pensjonsbeholdningsperioder = pensjonsbeholdningsperioder,
             simuleringsperioder = simuleringsperioder,
-            simuleringsdata = simuleringsdata,
-            tpForhold = tpForholdListe
+            simuleringsdata = simuleringsdata
         )
 }
 
@@ -84,18 +82,4 @@ data class Simuleringsdata(
     val delingstallUttak: Double?,
     val forholdstallUttak: Double,
     val sluttpoengtall: Double?
-)
-
-data class TpForhold(
-    val tpNr: String,
-    val opptjeningsperioder: List<Opptjeningsperiode>
-)
-
-data class Opptjeningsperiode(
-    val fom: LocalDate,
-    val tom: LocalDate?,
-    val stillingsprosent: Double,
-    val aldersgrense: Int?,
-    val faktiskHovedloenn: Int?,
-    val stillingsuavhengigTilleggsloenn: Int?
 )

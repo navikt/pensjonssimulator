@@ -56,7 +56,7 @@ data:
       },
       "endpoints": [
         {
-          "endpoint": "/simuler/alderspensjon/v1/status",
+          "endpoint": "/simuler2/alderspensjon/v1/status",
           "method": "GET",
           "output_encoding": "no-op",
           "input_headers": [
@@ -76,7 +76,7 @@ data:
           ]
         },
         {
-          "endpoint": "/simuler/alderspensjon/v3",
+          "endpoint": "/simuler2/alderspensjon/v3",
           "method": "POST",
           "output_encoding": "no-op",
           "input_headers": [

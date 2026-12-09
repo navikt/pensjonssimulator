@@ -8,6 +8,7 @@ import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
 import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpOutput
 import no.nav.pensjon.simulator.alder.Alder
 import no.nav.pensjon.simulator.core.beregn.AlderspensjonBeregnerResult
@@ -432,7 +433,22 @@ class SimuleringResultPreparerTest : FunSpec({
             livsvarigOffentligAfpBeregningResultatListe = listOf(livsvarigAfpOutput)
         )
 
-        preparer.opprettOutput(spec).livsvarigOffentligAfp!! shouldHaveSize 1
+        LivsvarigOffentligAfpKilde.entries.forEach { kilde ->
+            val result = preparer.opprettOutput(spec.copy(livsvarigOffentligAfpKilde = kilde))
+
+            result.livsvarigOffentligAfp shouldBe listOf(livsvarigAfpOutput)
+            result.livsvarigOffentligAfpKilde shouldBe kilde
+            result.med(Persongrunnlag(), heltUttakFom = null).livsvarigOffentligAfpKilde shouldBe kilde
+        }
+
+        listOf(null, emptyList<LivsvarigOffentligAfpOutput>()).forEach { perioder ->
+            preparer.opprettOutput(
+                spec.copy(
+                    livsvarigOffentligAfpBeregningResultatListe = perioder,
+                    livsvarigOffentligAfpKilde = LivsvarigOffentligAfpKilde.PENSJONSSIMULATOR
+                )
+            ).livsvarigOffentligAfpKilde shouldBe null
+        }
     }
 
     test("opprettOutput handles 2016 regelverk with mixed kapittel andeler") {

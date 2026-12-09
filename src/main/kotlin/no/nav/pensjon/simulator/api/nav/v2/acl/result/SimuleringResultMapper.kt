@@ -1,5 +1,6 @@
 package no.nav.pensjon.simulator.api.nav.v2.acl.result
 
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
 import no.nav.pensjon.simulator.alderspensjon.Uttaksgrad
 import no.nav.pensjon.simulator.alderspensjon.alternativ.*
 import no.nav.pensjon.simulator.api.nav.v2.acl.UttaksgradDto
@@ -20,7 +21,9 @@ object SimuleringResultMapper {
             alderspensjonMaanedsbeloep = maanedsbeloep(pensjon?.alderspensjonFraFolketrygden.orEmpty()),
             maanedligAlderspensjonForKnekkpunkter = pensjon?.maanedligAlderspensjonForKnekkpunkter
                 ?.let(::maanedligAlderspensjonForKnekkpunkter),
-            livsvarigOffentligAfpListe = pensjon?.livsvarigOffentligAfp.orEmpty().map(::livsvarigOffentligAfp),
+            livsvarigOffentligAfpListe = pensjon?.livsvarigOffentligAfp.orEmpty().map {
+                livsvarigOffentligAfp(it, pensjon?.livsvarigOffentligAfpKilde)
+            },
             tidsbegrensetOffentligAfp = pensjon?.tidsbegrensetOffentligAfp?.let(::tidsbegrensetOffentligAfp),
             privatAfpListe = pensjon?.privatAfp.orEmpty().map(::privatAfp),
             primaerTrygdetid = pensjon?.primaerTrygdetid?.let(::trygdetid),
@@ -150,12 +153,23 @@ object SimuleringResultMapper {
             maanedligBeloep = source.maanedligBeloep
         )
 
-    private fun livsvarigOffentligAfp(source: SimulertLivsvarigOffentligAfp) =
+    private fun livsvarigOffentligAfp(
+        source: SimulertLivsvarigOffentligAfp,
+        kilde: LivsvarigOffentligAfpKilde?
+    ) =
         AldersbestemtUtbetalingDto(
             alderAar = source.alderAar,
             beloep = source.beloep,
-            maanedligBeloep = source.maanedligBeloep
+            maanedligBeloep = source.maanedligBeloep,
+            kilde = kilde?.let(::livsvarigOffentligAfpKilde)
         )
+
+    private fun livsvarigOffentligAfpKilde(source: LivsvarigOffentligAfpKilde) =
+        when (source) {
+            LivsvarigOffentligAfpKilde.VEDTAK -> LivsvarigOffentligAfpKildeDto.VEDTAK
+            LivsvarigOffentligAfpKilde.TP_ORDNING -> LivsvarigOffentligAfpKildeDto.TP_ORDNING
+            LivsvarigOffentligAfpKilde.PENSJONSSIMULATOR -> LivsvarigOffentligAfpKildeDto.PENSJONSSIMULATOR
+        }
 
     private fun trygdetid(source: Trygdetid) =
         TrygdetidDto(

@@ -6,17 +6,24 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import no.nav.pensjon.simulator.afp.offentlig.OffentligAfpBeregner
 import no.nav.pensjon.simulator.afp.offentlig.OffentligAfpResult
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpOutput
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.grunnlag.LivsvarigOffentligAfpResult
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.grunnlag.LivsvarigOffentligAfpYtelseMedDelingstall
 import no.nav.pensjon.simulator.afp.offentlig.tidsbegrenset.TidsbegrensetOffentligAfpResult
 import no.nav.pensjon.simulator.afp.privat.PrivatAfpBeregner
 import no.nav.pensjon.simulator.afp.privat.PrivatAfpResult
+import no.nav.pensjon.simulator.alder.Alder
 import no.nav.pensjon.simulator.core.beregn.AlderspensjonBeregnerResult
 import no.nav.pensjon.simulator.core.beregn.AlderspensjonVilkaarsproeverOgBeregner
 import no.nav.pensjon.simulator.core.domain.Avdoed
 import no.nav.pensjon.simulator.core.domain.SivilstatusType
 import no.nav.pensjon.simulator.core.domain.regler.PenPerson
+import no.nav.pensjon.simulator.core.domain.regler.beregning2011.AfpOffentligLivsvarigGrunnlag
 import no.nav.pensjon.simulator.core.domain.regler.beregning2011.BeregningsResultatAfpPrivat
 import no.nav.pensjon.simulator.core.domain.regler.beregning2011.BeregningsResultatAlderspensjon2011
 import no.nav.pensjon.simulator.core.domain.regler.enum.GrunnlagsrolleEnum
@@ -31,9 +38,12 @@ import no.nav.pensjon.simulator.core.krav.KravhodeCreator
 import no.nav.pensjon.simulator.core.krav.KravhodeUpdater
 import no.nav.pensjon.simulator.core.krav.UttakGradKode
 import no.nav.pensjon.simulator.core.result.RegisterData
+import no.nav.pensjon.simulator.core.result.ResultPreparerSpec
 import no.nav.pensjon.simulator.core.result.SimulatorOutput
 import no.nav.pensjon.simulator.core.result.SimuleringResultPreparer
 import no.nav.pensjon.simulator.core.spec.SimuleringSpec
+import no.nav.pensjon.simulator.core.spec.InnvilgetLivsvarigOffentligAfpSpec
+import no.nav.pensjon.simulator.core.spec.LivsvarigOffentligAfpSpec
 import no.nav.pensjon.simulator.core.spec.SpecOverrider
 import no.nav.pensjon.simulator.core.virkning.FoersteVirkningDatoCombo
 import no.nav.pensjon.simulator.core.ytelse.LoependeYtelser
@@ -44,6 +54,7 @@ import no.nav.pensjon.simulator.person.PersonService
 import no.nav.pensjon.simulator.person.Pid
 import no.nav.pensjon.simulator.sak.SakService
 import no.nav.pensjon.simulator.ytelse.YtelseService
+import no.nav.pensjon.simulator.validity.InternDataInkonsistensException
 import java.time.LocalDate
 
 class SimulatorCoreTest : ShouldSpec({
@@ -202,6 +213,58 @@ class SimulatorCoreTest : ShouldSpec({
     }
 
     context("simuler - offentlig AFP") {
+        should("use amount and source from vedtak before tpOrdning and simulation") {
+            val result = livsvarigAfpOutputSpec(
+                vedtak = afpVedtak(),
+                innvilgetAfp = innvilgetAfp()
+            )
+
+            result.livsvarigOffentligAfpKilde shouldBe LivsvarigOffentligAfpKilde.VEDTAK
+            result.livsvarigOffentligAfpBeregningResultatListe shouldBe listOf(
+                LivsvarigOffentligAfpOutput(alderAar = 62, beloep = 60000, maanedligBeloep = 5000)
+            )
+        }
+
+        should("use amount and source from vedtak before simulation without tpOrdning") {
+            val result = livsvarigAfpOutputSpec(vedtak = afpVedtak())
+
+            result.livsvarigOffentligAfpKilde shouldBe LivsvarigOffentligAfpKilde.VEDTAK
+            result.livsvarigOffentligAfpBeregningResultatListe?.single()?.beloep shouldBe 60000
+        }
+
+        should("use amount and source from tpOrdning when no current vedtak exists") {
+            val result = livsvarigAfpOutputSpec(innvilgetAfp = innvilgetAfp())
+
+            result.livsvarigOffentligAfpKilde shouldBe LivsvarigOffentligAfpKilde.TP_ORDNING
+            result.livsvarigOffentligAfpBeregningResultatListe shouldBe listOf(
+                LivsvarigOffentligAfpOutput(alderAar = 63, beloep = 48000, maanedligBeloep = 4000)
+            )
+        }
+
+        should("ignore expired vedtak and use simulated amount and source") {
+            val result = livsvarigAfpOutputSpec(
+                vedtak = afpVedtak().copy(virkTom = LocalDate.of(2028, 12, 31))
+            )
+
+            result.livsvarigOffentligAfpKilde shouldBe LivsvarigOffentligAfpKilde.PENSJONSSIMULATOR
+            result.livsvarigOffentligAfpBeregningResultatListe shouldBe listOf(
+                LivsvarigOffentligAfpOutput(alderAar = 66, beloep = 36000, maanedligBeloep = 3000)
+            )
+        }
+
+        should("have no source or amounts when no livsvarig AFP exists") {
+            val result = livsvarigAfpOutputSpec(simulertAfp = null)
+
+            result.livsvarigOffentligAfpKilde shouldBe null
+            result.livsvarigOffentligAfpBeregningResultatListe shouldBe emptyList()
+        }
+
+        should("fail explicitly when current AFP vedtak has no uttaksdato") {
+            shouldThrow<InternDataInkonsistensException> {
+                livsvarigAfpOutputSpec(vedtak = afpVedtak().copy(uttaksdato = null))
+            }
+        }
+
         should("calculate offentlig AFP when innvilgetAfp is null") {
             val offentligAfpBeregner = mockk<OffentligAfpBeregner> {
                 every {
@@ -288,6 +351,63 @@ class SimulatorCoreTest : ShouldSpec({
 })
 
 private val date: LocalDate = LocalDate.of(1963, 1, 1)
+
+private fun afpVedtak() =
+    AfpOffentligLivsvarigGrunnlag(
+        sistRegulertG = 118620,
+        bruttoPerAr = 60000.0,
+        uttaksdato = LocalDate.of(2025, 2, 1)
+    )
+
+private fun innvilgetAfp() =
+    InnvilgetLivsvarigOffentligAfpSpec(
+        aarligBruttoBeloep = 48000.0,
+        uttakFom = LocalDate.of(2026, 2, 1)
+    )
+
+private fun livsvarigAfpOutputSpec(
+    vedtak: AfpOffentligLivsvarigGrunnlag? = null,
+    innvilgetAfp: InnvilgetLivsvarigOffentligAfpSpec? = null,
+    simulertAfp: LivsvarigOffentligAfpResult? = LivsvarigOffentligAfpResult(
+        pid = "12345678901",
+        afpYtelseListe = listOf(
+            LivsvarigOffentligAfpYtelseMedDelingstall(
+                pensjonBeholdning = 0,
+                afpYtelsePerAar = 36000.0,
+                delingstall = 1.0,
+                gjelderFom = LocalDate.of(2029, 1, 1),
+                gjelderFomAlder = Alder(66, 0)
+            )
+        )
+    )
+): ResultPreparerSpec {
+    val kravhode = kravhode().apply {
+        onsketVirkningsdatoLd = LocalDate.of(2029, 1, 1)
+        hentPersongrunnlagForSoker().livsvarigOffentligAfpGrunnlagListe = listOfNotNull(vedtak)
+    }
+    val outputSpec = slot<ResultPreparerSpec>()
+    val resultPreparer = mockk<SimuleringResultPreparer> {
+        every { opprettOutput(capture(outputSpec)) } returns SimulatorOutput()
+    }
+    simulatorCore(
+        kravhodeUpdater = mockk {
+            every { updateKravhodeForFoersteKnekkpunkt(any()) } returns kravhode
+        },
+        offentligAfpBeregner = mockk {
+            every { beregnAfp(any(), any(), any(), any(), any()) } returns OffentligAfpResult(
+                tidsbegrenset = null,
+                livsvarig = simulertAfp,
+                kravhode = kravhode
+            )
+        },
+        resultPreparer = resultPreparer
+    ).simuler(
+        simuleringSpec(type = SimuleringTypeEnum.ALDER_MED_AFP_OFFENTLIG_LIVSVARIG).copy(
+            livsvarigOffentligAfp = LivsvarigOffentligAfpSpec(innvilgetAfp = innvilgetAfp)
+        )
+    )
+    return outputSpec.captured
+}
 
 private fun simulatorCore(
     soekerFoedselsdato: LocalDate? = null,

@@ -154,6 +154,7 @@ spec:
           namespace: pensjondeployer
           cluster: prod-fss
         - application: pensjonskalkulator-backend
+        - application: pensjonssimulator-gw
     outbound:
       rules:
         - application: pdl-api

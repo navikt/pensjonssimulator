@@ -16,15 +16,20 @@ import no.nav.pensjon.simulator.core.SimulatorCore
 import no.nav.pensjon.simulator.core.exception.*
 import no.nav.pensjon.simulator.core.result.SimulatorOutput
 import no.nav.pensjon.simulator.core.spec.SimuleringSpec
+import no.nav.pensjon.simulator.generelt.organisasjon.OrganisasjonsnummerProvider
+import no.nav.pensjon.simulator.person.Pid
 import no.nav.pensjon.simulator.statistikk.StatistikkService
+import no.nav.pensjon.simulator.tech.sporing.web.SporingInterceptor
 import no.nav.pensjon.simulator.tech.trace.TraceAid
 import no.nav.pensjon.simulator.tech.validation.InvalidEnumValueException
 import no.nav.pensjon.simulator.tech.web.BadRequestException
 import no.nav.pensjon.simulator.tech.web.EgressException
+import no.nav.pensjon.simulator.tjenestepensjon.forhold.TilknytningService
 import no.nav.pensjon.simulator.validity.BadSpecException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.server.ResponseStatusException
 import java.time.format.DateTimeParseException
 
 @RestController
@@ -34,8 +39,10 @@ class TpoFolketrygdberegnetAfpController(
     private val simulator: SimulatorCore,
     private val specMapper: TpoFolketrygdberegnetAfpSpecMapperV0,
     private val traceAid: TraceAid,
-    statistikk: StatistikkService
-) : ControllerBase(traceAid = traceAid, statistikk = statistikk) {
+    statistikk: StatistikkService,
+    organisasjonsnummerProvider: OrganisasjonsnummerProvider,
+    tilknytningService: TilknytningService
+) : ControllerBase(traceAid, statistikk, organisasjonsnummerProvider, tilknytningService) {
     private val log = KotlinLogging.logger {}
 
     /**
@@ -55,6 +62,10 @@ class TpoFolketrygdberegnetAfpController(
                 description = "Simulering av folketrygdberegnet AFP utført."
             ),
             ApiResponse(
+                responseCode = "403",
+                description = "Personen er ikke tilknyttet tjenestepensjonsordningen."
+            ),
+            ApiResponse(
                 responseCode = "400",
                 description = "Simulering kunne ikke utføres pga. uakseptabel input. Det kan være: " +
                         " (1) helt uttak ikke etter gradert uttak," +
@@ -72,6 +83,10 @@ class TpoFolketrygdberegnetAfpController(
         countCall(FUNCTION_ID)
 
         return try {
+            val pid = specV0.fnr?.pid?.let(::Pid)
+                ?: throw BadRequestException("Mangler personidentifikator")
+            verifiserAtBrukerTilknyttetTpLeverandoer(pid)
+            request.setAttribute(SporingInterceptor.PID_ATTRIBUTE_NAME, pid)
             val spec: SimuleringSpec = specMapper.fromSimuleringSpecV0(specV0)
             registrerHendelse(simuleringstype = spec.type)
             val output: SimulatorOutput = simulator.simuler(spec)
@@ -134,6 +149,10 @@ class TpoFolketrygdberegnetAfpController(
     )
     private fun handleBadRequest(e: RuntimeException): ResponseEntity<TpoSimuleringErrorDto> =
         ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorDto(e))
+
+    @ExceptionHandler(value = [ResponseStatusException::class])
+    private fun handleResponseStatus(e: ResponseStatusException): ResponseEntity<TpoSimuleringErrorDto> =
+        ResponseEntity.status(e.statusCode).body(errorDto(e))
 
     @ExceptionHandler(
         value = [

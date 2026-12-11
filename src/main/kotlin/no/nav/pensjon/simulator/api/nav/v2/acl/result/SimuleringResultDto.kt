@@ -46,6 +46,12 @@ data class SimuleringResultDto(
     val problem: ProblemDto? = null
 )
 
+enum class LivsvarigOffentligAfpKildeDto {
+    VEDTAK,
+    TP_ORDNING,
+    PENSJONSSIMULATOR
+}
+
 @JsonInclude(NON_NULL)
 data class AlderspensjonDto(
     @field:NotNull val alderAar: Int,
@@ -123,10 +129,13 @@ data class MaanedligAlderspensjon(
     val kapittel20Pensjon: Kapittel20PensjonDto?
 )
 
+@JsonInclude(NON_NULL)
 data class AldersbestemtUtbetalingDto(
     @field:NotNull val alderAar: Int,
     @field:NotNull val beloep: Int,
-    @field:NotNull val maanedligBeloep: Int
+    @field:NotNull val maanedligBeloep: Int,
+    @field:Schema(description = "Kilden til beløpet for livsvarig AFP i offentlig sektor")
+    val kilde: LivsvarigOffentligAfpKildeDto? = null
 )
 
 data class TidsbegrensetOffentligAfpDto(

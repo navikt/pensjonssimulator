@@ -4,13 +4,18 @@ import com.ninjasquad.springmockk.MockkBean
 import io.kotest.core.spec.style.ShouldSpec
 import io.mockk.Called
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.verify
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpOutput
 import no.nav.pensjon.simulator.alder.Alder
 import no.nav.pensjon.simulator.alderspensjon.alternativ.*
+import no.nav.pensjon.simulator.alderspensjon.convert.SimulatorOutputConverter
 import no.nav.pensjon.simulator.api.nav.v2.acl.spec.SimuleringSpecMapperForNavV2
 import no.nav.pensjon.simulator.core.domain.regler.enum.YtelseskomponentTypeEnum
 import no.nav.pensjon.simulator.core.krav.UttakGradKode
 import no.nav.pensjon.simulator.core.result.SimulertOpptjening
+import no.nav.pensjon.simulator.core.result.SimulatorOutput
 import no.nav.pensjon.simulator.statistikk.StatistikkService
 import no.nav.pensjon.simulator.tech.sporing.SporingsloggService
 import no.nav.pensjon.simulator.tech.toggle.FeatureToggleService
@@ -26,6 +31,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.time.LocalDate
 
@@ -54,7 +60,7 @@ open class PensjonForNavV2ControllerTest : ShouldSpec() {
     private lateinit var statistikkService: StatistikkService
 
     init {
-        beforeSpec {
+        beforeTest {
             every { feature.isEnabled(any()) } returns false // vedlikeholdsmodus deaktivert
             every { sporingsloggService.log(any(), any(), any()) } returns Unit
             every { simuleringSpecMapper.fromDto(any()) } returns TestObjects.simuleringSpec
@@ -76,8 +82,77 @@ open class PensjonForNavV2ControllerTest : ShouldSpec() {
                 )
                     .andExpect(status().isOk())
                     .andExpect(content().json(OK_RESPONSE_BODY))
+                    .andExpect(jsonPath("$.livsvarigOffentligAfpKilde").doesNotExist())
+                    .andExpect(jsonPath("$.livsvarigOffentligAfpListe[0].kilde").doesNotExist())
 
                 verify { sporingsloggService wasNot Called } // not called in Nav context
+            }
+        }
+
+        context("livsvarig offentlig AFP source") {
+            listOf(
+                LivsvarigOffentligAfpKilde.VEDTAK to "VEDTAK",
+                LivsvarigOffentligAfpKilde.TP_ORDNING to "TP_ORDNING",
+                LivsvarigOffentligAfpKilde.PENSJONSSIMULATOR to "PENSJONSSIMULATOR"
+            ).forEach { (kilde, forventetKilde) ->
+                should("return $forventetKilde from SimulatorOutput in the API response") {
+                    val pensjon = SimulatorOutputConverter(
+                        afpGrad = mockk(),
+                        time = { LocalDate.of(2026, 12, 8) }
+                    ).pensjon(
+                        source = SimulatorOutput(
+                            livsvarigOffentligAfp = listOf(
+                                LivsvarigOffentligAfpOutput(
+                                    alderAar = 63,
+                                    beloep = 60000,
+                                    maanedligBeloep = 5000
+                                ),
+                                LivsvarigOffentligAfpOutput(
+                                    alderAar = 64,
+                                    beloep = 60000,
+                                    maanedligBeloep = 5000
+                                )
+                            ),
+                            livsvarigOffentligAfpKilde = kilde
+                        )
+                    )
+                    every {
+                        simuleringFacade.simulerAlderspensjon(any(), any())
+                    } returns SimulertPensjonEllerAlternativ(pensjon = pensjon)
+
+                    mvc.perform(
+                        post(URL)
+                            .with(csrf())
+                            .content(requestBody())
+                            .contentType(MediaType.APPLICATION_JSON)
+                    )
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.livsvarigOffentligAfpKilde").doesNotExist())
+                        .andExpect(jsonPath("$.livsvarigOffentligAfpListe[0].kilde").value(forventetKilde))
+                        .andExpect(jsonPath("$.livsvarigOffentligAfpListe[1].kilde").value(forventetKilde))
+                        .andExpect(jsonPath("$.livsvarigOffentligAfpListe[0].beloep").value(60000))
+                        .andExpect(jsonPath("$.livsvarigOffentligAfpListe[0].maanedligBeloep").value(5000))
+                }
+            }
+
+            should("omit source when the response has no livsvarig offentlig AFP") {
+                val pensjon = SimulatorOutputConverter(
+                    afpGrad = mockk(),
+                    time = { LocalDate.of(2026, 12, 8) }
+                ).pensjon(source = SimulatorOutput())
+                every {
+                    simuleringFacade.simulerAlderspensjon(any(), any())
+                } returns SimulertPensjonEllerAlternativ(pensjon = pensjon)
+
+                mvc.perform(
+                    post(URL)
+                        .with(csrf())
+                        .content(requestBody())
+                        .contentType(MediaType.APPLICATION_JSON)
+                )
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.livsvarigOffentligAfpListe").isEmpty())
+                    .andExpect(jsonPath("$.livsvarigOffentligAfpKilde").doesNotExist())
             }
         }
 
@@ -91,6 +166,7 @@ open class PensjonForNavV2ControllerTest : ShouldSpec() {
                 )
                     .andExpect(status().isBadRequest())
                     .andExpect(content().json(ERROR_RESPONSE_BODY))
+                    .andExpect(jsonPath("$.livsvarigOffentligAfpKilde").doesNotExist())
             }
         }
     }

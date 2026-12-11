@@ -1,5 +1,6 @@
 package no.nav.pensjon.simulator.core.result
 
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
 import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpOutput
 import no.nav.pensjon.simulator.core.beregn.AlderspensjonBeregnerResult
 import no.nav.pensjon.simulator.core.domain.regler.beregning2011.AbstraktBeregningsResultat
@@ -18,5 +19,6 @@ data class ResultPreparerSpec(
     val tidsbegrensetOffentligAfpBeregningResultat: Simuleringsresultat?,
     val livsvarigOffentligAfpBeregningResultatListe: List<LivsvarigOffentligAfpOutput>?,
     val outputSimulertBeregningsInformasjonForAllKnekkpunkter: Boolean,
-    val registerData: RegisterData
+    val registerData: RegisterData,
+    val livsvarigOffentligAfpKilde: LivsvarigOffentligAfpKilde? = null
 )

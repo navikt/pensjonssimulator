@@ -1,5 +1,6 @@
 package no.nav.pensjon.simulator.core.result
 
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
 import no.nav.pensjon.simulator.afp.privat.PrivatAfpPeriode
 import no.nav.pensjon.simulator.core.domain.regler.enum.SivilstandEnum
 import no.nav.pensjon.simulator.core.domain.regler.grunnlag.Persongrunnlag
@@ -18,7 +19,8 @@ data class SimulatorOutput(
     val opptjeningListe: MutableList<SimulertOpptjening> = mutableListOf(),
     val persongrunnlag: Persongrunnlag? = null,
     val heltUttakDato: LocalDate? = null,
-    val registerData: RegisterData? = null
+    val registerData: RegisterData? = null,
+    val livsvarigOffentligAfpKilde: LivsvarigOffentligAfpKilde? = null
 ) {
     fun med(alderspensjon: SimulertAlderspensjon?): SimulatorOutput =
         copy(alderspensjon = alderspensjon)
@@ -32,11 +34,13 @@ data class SimulatorOutput(
     fun med(
         tidsbegrensetOffentligAfp: Simuleringsresultat?,
         livsvarigOffentligAfpListe: List<LivsvarigOffentligAfpOutput>?,
-        registerData: RegisterData
+        registerData: RegisterData,
+        livsvarigOffentligAfpKilde: LivsvarigOffentligAfpKilde? = null
     ): SimulatorOutput =
         copy(
             tidsbegrensetOffentligAfp = tidsbegrensetOffentligAfp,
             livsvarigOffentligAfp = livsvarigOffentligAfpListe,
+            livsvarigOffentligAfpKilde = livsvarigOffentligAfpKilde,
             registerData = registerData
         )
 }

@@ -9,8 +9,8 @@ import no.nav.pensjon.simulator.tjenestepensjon.TjenestepensjonException
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Feilkode
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.TjenestepensjonSimuleringsresultatVedFeil
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Utbetalingsperiode
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.YtelseCode
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.SpkFeilkode
+import no.nav.pensjon.simulator.tjenestepensjon.pre2025.Ytelsestype
+import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.result.SpkFeilkode
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.metrics.TellbarSpkResultatkode
 import org.apache.el.parser.ParseException
 import org.springframework.stereotype.Component
@@ -67,18 +67,18 @@ class SpkFeilhaandtering {
         private fun utbetalingsperioderVedNullUtbetaling(foedselsdato: LocalDate): List<Utbetalingsperiode> =
             listOf(
                 Utbetalingsperiode(
-                    datoFom = datoVedAlder(alderAar = 65, foedselsdato),
-                    datoTom = datoVedAlder(alderAar = 67, foedselsdato),
+                    fom = datoVedAlder(alderAar = 65, foedselsdato),
+                    tom = datoVedAlder(alderAar = 67, foedselsdato),
                     uttaksgrad = 100,
-                    arligUtbetaling = 0.0,
-                    ytelsekode = YtelseCode.AFP
+                    aarligUtbetaling = 0.0,
+                    ytelsestype = Ytelsestype.AVTALEFESTET_PENSJON
                 ),
                 Utbetalingsperiode(
-                    datoFom = datoVedAlder(alderAar = 67, foedselsdato),
-                    datoTom = null,
+                    fom = datoVedAlder(alderAar = 67, foedselsdato),
+                    tom = null,
                     uttaksgrad = 100,
-                    arligUtbetaling = 0.0,
-                    ytelsekode = YtelseCode.AP
+                    aarligUtbetaling = 0.0,
+                    ytelsestype = Ytelsestype.ALDERSPENSJON
                 )
             )
 

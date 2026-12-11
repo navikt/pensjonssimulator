@@ -17,7 +17,7 @@ spec:
     hosts:
       - host: pensjon-gw.nav.no
         paths:
-          - path: /simuler/alderspensjon/
+          - path: /erstattet-simuler/alderspensjon/
             pathType: Prefix
           - path: /pensjonssimulator/
             pathType: Prefix

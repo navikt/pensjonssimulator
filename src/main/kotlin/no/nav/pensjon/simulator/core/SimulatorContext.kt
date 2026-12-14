@@ -95,8 +95,8 @@ class SimulatorContext(
     override fun beregnPoengtallBatch(
         opptjeningGrunnlagListe: MutableList<Opptjeningsgrunnlag>,
         foedselsdato: LocalDate?
-    ): List<Opptjeningsgrunnlag> {
-        if (opptjeningGrunnlagListe.isEmpty()) return emptyList()
+    ): MutableList<Opptjeningsgrunnlag> {
+        if (opptjeningGrunnlagListe.isEmpty()) return mutableListOf()
 
         val personOpptjeningsgrunnlagList = opptjeningGrunnlagListe.map { personOpptjeningsgrunnlag(it, foedselsdato) }
         // this call updates all opptjeningsgrunnlag - no need to return them, because the caller has the opptjeningsgrunnlag reference.

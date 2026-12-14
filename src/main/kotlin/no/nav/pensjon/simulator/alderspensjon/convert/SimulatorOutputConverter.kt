@@ -63,6 +63,7 @@ class SimulatorOutputConverter(
             },
             privatAfp = source.privatAfpPeriodeListe.map(::privatAfp),
             livsvarigOffentligAfp = source.livsvarigOffentligAfp.orEmpty().map(::livsvarigOffentligAfp),
+            livsvarigOffentligAfpKilde = source.livsvarigOffentligAfpKilde,
             pensjonBeholdningPeriodeListe = alderspensjon?.pensjonBeholdningListe.orEmpty()
                 .map(::beholdningPeriode),
             harUttak = alderspensjon?.uttakGradListe.orEmpty().any { harUttakToday(grad = it, today = time.today()) },

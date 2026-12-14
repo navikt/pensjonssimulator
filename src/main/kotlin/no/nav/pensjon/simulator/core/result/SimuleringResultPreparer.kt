@@ -96,6 +96,8 @@ class SimuleringResultPreparer(
         return simulatorOutput.med(
             tidsbegrensetOffentligAfp = preparerSpec.tidsbegrensetOffentligAfpBeregningResultat,
             livsvarigOffentligAfpListe = preparerSpec.livsvarigOffentligAfpBeregningResultatListe,
+            livsvarigOffentligAfpKilde = preparerSpec.livsvarigOffentligAfpKilde
+                .takeUnless { preparerSpec.livsvarigOffentligAfpBeregningResultatListe.isNullOrEmpty() },
             registerData = preparerSpec.registerData
         )
     }

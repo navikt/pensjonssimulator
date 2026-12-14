@@ -1,5 +1,6 @@
 package no.nav.pensjon.simulator.alderspensjon.alternativ
 
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
 import no.nav.pensjon.simulator.core.domain.regler.enum.YtelseskomponentTypeEnum
 import no.nav.pensjon.simulator.core.result.SimulertOpptjening
 import no.nav.pensjon.simulator.trygdetid.Trygdetid
@@ -16,7 +17,8 @@ data class SimulertPensjon(
     val harUttak: Boolean,
     val primaerTrygdetid: Trygdetid,
     val opptjeningListe: List<SimulertOpptjening>,
-    val livsvarigOffentligAfpHarBetydningForInnvilgelse: Boolean? = null
+    val livsvarigOffentligAfpHarBetydningForInnvilgelse: Boolean? = null,
+    val livsvarigOffentligAfpKilde: LivsvarigOffentligAfpKilde? = null
 )
 
 data class SimulertAarligAlderspensjon(

@@ -3,6 +3,7 @@ package no.nav.pensjon.simulator.core
 import mu.KotlinLogging
 import no.nav.pensjon.simulator.afp.offentlig.OffentligAfpBeregner
 import no.nav.pensjon.simulator.afp.offentlig.OffentligAfpResult
+import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpKilde
 import no.nav.pensjon.simulator.afp.offentlig.livsvarig.LivsvarigOffentligAfpPeriodeConverter
 import no.nav.pensjon.simulator.afp.offentlig.livsvarig.grunnlag.LivsvarigOffentligAfpResult
 import no.nav.pensjon.simulator.afp.offentlig.livsvarig.grunnlag.LivsvarigOffentligAfpYtelseMedDelingstall
@@ -37,6 +38,7 @@ import no.nav.pensjon.simulator.person.Pid
 import no.nav.pensjon.simulator.sak.SakService
 import no.nav.pensjon.simulator.tech.metric.Metrics
 import no.nav.pensjon.simulator.ytelse.YtelseService
+import no.nav.pensjon.simulator.validity.InternDataInkonsistensException
 import org.springframework.stereotype.Component
 import java.time.LocalDate
 
@@ -150,6 +152,7 @@ class SimulatorCore(
         )
 
         log.debug { "Simulator steg 6 - Beregn offentlig AFP" }
+        val innvilgetAfpGrunnlag = kravhode.gjeldendeInnvilgetLivsvarigOffentligAfpGrunnlag()
         val simulertOffentligAfp: OffentligAfpResult =
             if (spec.livsvarigOffentligAfp?.innvilgetAfp == null)
                 offentligAfpBeregner.beregnAfp(spec, kravhode, ytelser, foedselsdato, pid = person?.pid)
@@ -157,6 +160,20 @@ class SimulatorCore(
                 OffentligAfpResult(tidsbegrenset = null, livsvarig = null, kravhode)
 
         kravhode = simulertOffentligAfp.kravhode // NB: kravhode reassigned (but only for pre-2025)
+
+        val livsvarigOffentligAfp = innvilgetAfpGrunnlag?.let {
+            livsvarigOffentligAfpResult(
+                innvilgetAfp = InnvilgetLivsvarigOffentligAfpSpec(
+                    aarligBruttoBeloep = it.bruttoPerAr,
+                    uttakFom = it.uttaksdato
+                        ?: throw InternDataInkonsistensException("Mangler uttaksdato i innvilget livsvarig offentlig AFP"),
+                    sistRegulertGrunnbeloep = it.sistRegulertG
+                ),
+                pid = spec.pid,
+                foedselsdato,
+                kilde = LivsvarigOffentligAfpKilde.VEDTAK
+            )
+        } ?: innvilgetLivsvarigOffentligAfp(spec, foedselsdato) ?: simulertOffentligAfp.livsvarig
 
         log.debug { "Simulator steg 7 - Vilkårsprøv og beregn alderspensjon" }
 
@@ -209,12 +226,12 @@ class SimulatorCore(
                         tidsbegrensetOffentligAfpBeregningResultat = simulertOffentligAfp.tidsbegrenset?.simuleringsresultat,
                         livsvarigOffentligAfpBeregningResultatListe =
                             LivsvarigOffentligAfpPeriodeConverter.aarligePerioder(
-                                result = innvilgetLivsvarigOffentligAfp(spec, foedselsdato)
-                                    ?: simulertOffentligAfp.livsvarig,
+                                result = livsvarigOffentligAfp,
                                 foedselMaaned = foedselsdato?.monthValue
                             ),
                         outputSimulertBeregningsInformasjonForAllKnekkpunkter = spec.isOutputSimulertBeregningsinformasjonForAllKnekkpunkter,
-                        registerData
+                        registerData,
+                        livsvarigOffentligAfpKilde = livsvarigOffentligAfp?.kilde
                     )
                 )
 
@@ -237,16 +254,23 @@ class SimulatorCore(
             foedselsdato: LocalDate?
         ): LivsvarigOffentligAfpResult? =
             spec.livsvarigOffentligAfp?.innvilgetAfp?.let {
-                livsvarigOffentligAfpResult(innvilgetAfp = it, pid = spec.pid, foedselsdato)
+                livsvarigOffentligAfpResult(
+                    innvilgetAfp = it,
+                    pid = spec.pid,
+                    foedselsdato,
+                    kilde = LivsvarigOffentligAfpKilde.TP_ORDNING
+                )
             }
 
         private fun livsvarigOffentligAfpResult(
             innvilgetAfp: InnvilgetLivsvarigOffentligAfpSpec,
             pid: Pid?,
-            foedselsdato: LocalDate?
+            foedselsdato: LocalDate?,
+            kilde: LivsvarigOffentligAfpKilde
         ) =
             LivsvarigOffentligAfpResult(
                 pid = pid?.value ?: "",
+                kilde = kilde,
                 afpYtelseListe = listOf(
                     LivsvarigOffentligAfpYtelseMedDelingstall(
                         pensjonBeholdning = 0, // not used

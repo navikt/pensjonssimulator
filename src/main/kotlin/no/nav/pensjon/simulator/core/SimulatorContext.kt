@@ -96,6 +96,8 @@ class SimulatorContext(
         opptjeningGrunnlagListe: MutableList<Opptjeningsgrunnlag>,
         foedselsdato: LocalDate?
     ): MutableList<Opptjeningsgrunnlag> {
+        if (opptjeningGrunnlagListe.isEmpty()) return mutableListOf()
+
         val personOpptjeningsgrunnlagList = opptjeningGrunnlagListe.map { personOpptjeningsgrunnlag(it, foedselsdato) }
         // this call updates all opptjeningsgrunnlag - no need to return them, because the caller has the opptjeningsgrunnlag reference.
         beregnPoengtallBatch(personOpptjeningsgrunnlagList)
@@ -103,7 +105,6 @@ class SimulatorContext(
         return opptjeningGrunnlagListe
     }
 
-    // PEN: SimulatorContext.beregnPoengtallBatch
     private fun beregnPoengtallBatch(inputList: List<PersonOpptjeningsgrunnlag>): List<PersonOpptjeningsgrunnlag> {
         val response: BeregnPoengtallBatchResponse = regelService.makeRegelCall(
             request = BeregnPoengtallBatchRequest().apply {
@@ -200,7 +201,6 @@ class SimulatorContext(
         return response.simuleringsResultat ?: throw RuntimeException("Simuleringsresultat is null")
     }
 
-
     // PEN: VilkarsprovAlderspensjonOver67ConsumerCommand.execute
     override fun vilkaarsproevUbetingetAlderspensjon(
         spec: VilkarsprovRequest,
@@ -269,7 +269,6 @@ class SimulatorContext(
     }
 
     // PEN: BeregnAFPpaslagPrivatConsumerCommand.execute
-    //@Throws(PEN165KanIkkeBeregnesException::class, PEN166BeregningsmotorValidereException::class)
     override fun beregnPrivatAfp(spec: BeregnAfpPrivatRequest, sakId: Long?): BeregningsResultatAfpPrivat {
         val response: BeregnAfpPrivatResponse = regelService.makeRegelCall(
             request = spec,
@@ -299,7 +298,6 @@ class SimulatorContext(
     }
 
     // PEN: DefaultBeregningConsumerService.beregnOpptjening -> BeregnOpptjeningConsumerCommand.execute
-    // NB: No sakId in legacy code
     override fun beregnOpptjening(
         beholdningTom: LocalDate?,
         persongrunnlag: Persongrunnlag,

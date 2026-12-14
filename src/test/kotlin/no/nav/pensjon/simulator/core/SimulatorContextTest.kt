@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.mockk.Called
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -22,6 +23,7 @@ import no.nav.pensjon.simulator.core.exception.RegelmotorValideringException
 import no.nav.pensjon.simulator.regel.client.GenericRegelClient
 import org.springframework.cache.caffeine.CaffeineCacheManager
 import java.time.LocalDate
+import java.time.Month
 
 class SimulatorContextTest : ShouldSpec({
 
@@ -435,7 +437,7 @@ class SimulatorContextTest : ShouldSpec({
 
             val result = simulatorContext(regelmotor).beregnPoengtallBatch(
                 opptjeningGrunnlagListe = mutableListOf(initialGrunnlag),
-                foedselsdato = LocalDate.of(1963, 5, 15)
+                foedselsdato = foedselsdato
             )
 
             result shouldHaveSize 1
@@ -444,26 +446,40 @@ class SimulatorContextTest : ShouldSpec({
                 pi shouldBe 600000
             }
         }
+
+        context("ingen inntekt") {
+            should("ikke kalle regelmotor") {
+                val regelmotor = arrangeRegler<BeregnPoengtallBatchResponse, BeregnPoengtallBatchRequest>(
+                    serviceName = "beregnPoengtallBatch",
+                    response = BeregnPoengtallBatchResponse()
+                )
+
+                simulatorContext(regelmotor).beregnPoengtallBatch(
+                    opptjeningGrunnlagListe = mutableListOf(),
+                    foedselsdato = foedselsdato
+                )
+
+                verify { regelmotor wasNot Called }
+            }
+        }
     }
 })
 
-private val dato: LocalDate = LocalDate.of(2030, 1, 1)
+private val dato: LocalDate = LocalDate.of(2030, Month.JANUARY, 1)
+
+private val foedselsdato: LocalDate = LocalDate.of(1963, Month.MAY, 15)
 
 private inline fun <K, reified T : Any> arrangeRegler(response: K): GenericRegelClient =
     mockk {
         every {
-            makeRegelCall<K, T>(
-                any(), any(), any()
-            )
+            makeRegelCall<K, T>(any(), any(), any())
         } returns response
     }
 
 private inline fun <K, reified T : Any> arrangeRegler(serviceName: String, response: K): GenericRegelClient =
     mockk {
         every {
-            makeRegelCall<K, T>(
-                any(), any(), eq(serviceName)
-            )
+            makeRegelCall<K, T>(any(), any(), eq(serviceName))
         } returns response
     }
 

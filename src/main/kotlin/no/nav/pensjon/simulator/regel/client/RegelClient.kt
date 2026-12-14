@@ -32,7 +32,7 @@ interface RegelClient {
     fun beregnPoengtallBatch(
         opptjeningGrunnlagListe: MutableList<Opptjeningsgrunnlag>,
         foedselsdato: LocalDate?
-    ): List<Opptjeningsgrunnlag>
+    ): MutableList<Opptjeningsgrunnlag>
 
     fun revurderAlderspensjon2011(
         spec: RevurderingAlderspensjon2011Request,

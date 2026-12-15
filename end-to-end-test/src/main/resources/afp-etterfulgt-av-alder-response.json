@@ -51,16 +51,16 @@
       "andelKapittel20": 0.8,
       "alderspensjonKapittel20": {
         "inntektspensjon": {
-          "maanedligUtbetaling": 34588,
-          "pensjonsbeholdningForUttak": 8306214
+          "maanedligUtbetaling": 34106,
+          "pensjonsbeholdningForUttak": 8190465
         },
         "garantipensjon": {
           "maanedligUtbetaling": 0,
-          "garantipensjonsbeholdningForUttak": -2581840,
+          "garantipensjonsbeholdningForUttak": -2489242,
           "trygdetid": 40
         }
       },
-      "sumMaanedligUtbetaling": 41690
+      "sumMaanedligUtbetaling": 41208
     },
     {
       "fraOgMedDato": "2029-01-01",
@@ -68,7 +68,7 @@
       "alderspensjonKapittel19": null,
       "andelKapittel20": 0.8,
       "alderspensjonKapittel20": null,
-      "sumMaanedligUtbetaling": 42162
+      "sumMaanedligUtbetaling": 41680
     }
   ]
 }

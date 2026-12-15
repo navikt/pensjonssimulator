@@ -1,8 +1,8 @@
 {
   "pensjonsBeholdningsPeriodeListe": [
     {
-      "pensjonsBeholdning": 5053370,
-      "garantiPensjonsBeholdning": 640865,
+      "pensjonsBeholdning": 4937622,
+      "garantiPensjonsBeholdning": 733464,
       "garantitilleggsbeholdning": 0,
       "garantiPensjonsNiva": {
         "belop": 234765,
@@ -13,8 +13,8 @@
       "fraOgMedDato": "2068-02-01"
     },
     {
-      "pensjonsBeholdning": 5161970,
-      "garantiPensjonsBeholdning": 553985,
+      "pensjonsBeholdning": 5046222,
+      "garantiPensjonsBeholdning": 646584,
       "garantitilleggsbeholdning": 0,
       "garantiPensjonsNiva": {
         "belop": 234765,
@@ -25,8 +25,8 @@
       "fraOgMedDato": "2069-01-01"
     },
     {
-      "pensjonsBeholdning": 5171020,
-      "garantiPensjonsBeholdning": 546745,
+      "pensjonsBeholdning": 5055272,
+      "garantiPensjonsBeholdning": 639344,
       "garantitilleggsbeholdning": 0,
       "garantiPensjonsNiva": {
         "belop": 234765,

@@ -1,7 +1,6 @@
 package no.nav.pensjon.simulator.tjenestepensjon.pre2025
 
 import no.nav.pensjon.simulator.validity.Problem
-import java.time.LocalDate
 
 data class SimulerOffentligTjenestepensjonResult(
     val tpnr: String,
@@ -36,26 +35,4 @@ data class SimulerOffentligTjenestepensjonResult(
         fun problemresultat(problem: Problem) =
             SimulerOffentligTjenestepensjonResult(tpnr = "", navnOrdning = "", problem = problem)
     }
-}
-
-data class Utbetalingsperiode(
-    val uttaksgrad: Int,
-    val arligUtbetaling: Double,
-    val datoFom: LocalDate,
-    val datoTom: LocalDate?,
-    val ytelsekode: YtelseCode?
-)
-
-enum class YtelseCode {
-    AP,
-    AFP,
-    SERALDER
-}
-
-enum class Feilkode {
-    TEKNISK_FEIL,
-    BEREGNING_GIR_NULL_UTBETALING,
-    OPPFYLLER_IKKE_INNGANGSVILKAAR,
-    BRUKER_IKKE_MEDLEM_AV_TP_ORDNING,
-    TP_ORDNING_STOETTES_IKKE
 }

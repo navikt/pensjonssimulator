@@ -61,8 +61,7 @@ object TjenestepensjonSimuleringPre2025SpecAggregator {
             inntekter = inntekter,
             pensjonsbeholdningsperioder = map(simuleringResultat.alderspensjon?.pensjonBeholdningListe),
             simuleringsperioder = simuleringsperioder,
-            simuleringsdata = simuleringsdata,
-            tpForhold = emptyList()
+            simuleringsdata = simuleringsdata
         )
     }
 }

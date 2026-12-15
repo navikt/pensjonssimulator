@@ -1,0 +1,10 @@
+package no.nav.pensjon.simulator.tjenestepensjon.pre2025
+
+enum class Feilkode {
+    TEKNISK_FEIL,
+    KAN_IKKE_SIMULERES,
+    BEREGNING_GIR_NULL_UTBETALING,
+    OPPFYLLER_IKKE_INNGANGSVILKAAR,
+    BRUKER_IKKE_MEDLEM_AV_TP_ORDNING,
+    TP_ORDNING_STOETTES_IKKE
+}

@@ -42,10 +42,10 @@ object SimulerOffentligTjenestepensjonResultMapperV3 {
     private fun utbetalingsperiode(source: Utbetalingsperiode) =
         UtbetalingsperiodeResultV3(
             grad = source.uttaksgrad,
-            arligUtbetaling = source.arligUtbetaling,
-            datoFom = source.datoFom.toNorwegianDate(), //TODO use LocalDate
-            datoTom = source.datoTom?.toNorwegianDate(),
-            ytelsekode = source.ytelsekode?.toString() //TODO use enum
+            arligUtbetaling = source.aarligUtbetaling,
+            datoFom = source.fom.toNorwegianDate(), //TODO use LocalDate
+            datoTom = source.tom?.toNorwegianDate(),
+            ytelsekode = source.ytelsestype?.let(YtelsestypeV3::externalValue)
         )
 
     private fun problem(source: Problem) =

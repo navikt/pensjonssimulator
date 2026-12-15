@@ -13,10 +13,8 @@ import no.nav.pensjon.simulator.tech.web.WebClientBase
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjenestepensjonResult
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.TjenestepensjonSimuleringPre2025Spec
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.TjenestepensjonClientPre2025
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.HentPrognoseRequestDto
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.HentPrognoseResponseDto
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.PrognoseResultMapper.fromDto
-import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.PrognoseSpecMapper.toDto
+import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.spec.SpkPrognoseSpec
+import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.acl.result.SpkPrognoseResult
 import no.nav.pensjon.simulator.tjenestepensjon.pre2025.simulering.client.spk.metrics.TellbarSpkResultatkode
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpHeaders
@@ -25,7 +23,7 @@ import org.springframework.web.reactive.function.client.bodyToMono
 
 @Service
 class SpkTjenestepensjonClientPre2025(
-    @Value($$"${spk.tp-simulering.pre-2025.url}") baseUrl: String,
+    @Value($$"${ps.spk.api.url}") baseUrl: String,
     @Value($$"${ps.web-client.retry-attempts}") retryAttempts: String,
     webClientBase: WebClientBase,
     private val traceAid: TraceAid,
@@ -39,7 +37,7 @@ class SpkTjenestepensjonClientPre2025(
         spec: TjenestepensjonSimuleringPre2025Spec
     ): SimulerOffentligTjenestepensjonResult {
         try {
-            val request: HentPrognoseRequestDto = toDto(spec)
+            val request: SpkPrognoseSpec = SpkPrognoseSpec.transferable(spec)
 
             sporingslogger.logUtgaaendeRequest(
                 organisasjonsnummer = Organisasjoner.SPK,
@@ -47,16 +45,16 @@ class SpkTjenestepensjonClientPre2025(
                 leverteData = request.toString()
             )
 
-            val response: HentPrognoseResponseDto? = webClient
+            val result: SimulerOffentligTjenestepensjonResult? = webClient
                 .post()
                 .uri(PATH)
                 .headers(::setHeaders)
                 .bodyValue(request)
                 .retrieve()
-                .bodyToMono<HentPrognoseResponseDto>()
+                .bodyToMono<SpkPrognoseResult>()
                 .block()
+                ?.internalValue()
 
-            val result: SimulerOffentligTjenestepensjonResult? = response?.let(::fromDto)
             countTjenestepensjonSimuleringPre2025(resultat = TellbarSpkResultatkode.OK)
 
             return result
@@ -79,7 +77,7 @@ class SpkTjenestepensjonClientPre2025(
     override fun toString(e: EgressException, uri: String) = "Failed calling $uri"
 
     companion object {
-        private const val PATH = "/nav/pensjon/prognose/v1"
+        private const val PATH = "/nav/pensjon/prognose/v2"
         private val service = EgressService.SPK
     }
 }

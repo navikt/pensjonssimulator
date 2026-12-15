@@ -6,7 +6,6 @@ import no.nav.pensjon.simulator.tjenestepensjon.pre2025.SimulerOffentligTjeneste
 object SimulerOffentligTjenestepensjonResultMapperV2 {
 
     fun toDto(result: SimulerOffentligTjenestepensjonResult): SimulerOffentligTjenestepensjonResultV2 {
-
         if (result.brukerErIkkeMedlemAvTPOrdning || result.brukerErMedlemAvTPOrdningSomIkkeStoettes) {
             return SimulerOffentligTjenestepensjonResultV2()
         }
@@ -24,10 +23,10 @@ object SimulerOffentligTjenestepensjonResultMapperV2 {
             utbetalingsperioder = result.utbetalingsperiodeListe.map {
                 UtbetalingsperiodeResultV2(
                     grad = it.uttaksgrad,
-                    arligUtbetaling = it.arligUtbetaling,
-                    datoFom = it.datoFom.toNorwegianDate(),
-                    datoTom = it.datoTom?.toNorwegianDate(),
-                    ytelsekode = it.ytelsekode?.toString()
+                    arligUtbetaling = it.aarligUtbetaling,
+                    datoFom = it.fom.toNorwegianDate(),
+                    datoTom = it.tom?.toNorwegianDate(),
+                    ytelsekode = it.ytelsestype?.let(YtelsestypeV2::externalValue)
                 )
             }
         )

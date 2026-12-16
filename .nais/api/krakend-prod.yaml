@@ -19,5 +19,5 @@ spec:
         paths:
           - path: /erstattet-simuler/alderspensjon/
             pathType: Prefix
-          - path: /pensjonssimulator/
+          - path: /erstattet-pensjonssimulator/
             pathType: Prefix

@@ -18,6 +18,7 @@ spec:
     mountPath: /etc/krakend
   image: {{image}}
   ingresses:
+  - https://pensjon-gw.nav.no/pensjonssimulator/
   - https://pensjon-gw.nav.no/simuler/alderspensjon/
   liveness:
     initialDelay: 20

@@ -125,7 +125,9 @@ class SimuleringResultPreparer(
             resultatListe.add(forrigeResultatCopy)
         }
 
-        for (alderAar in startAlderAar..sluttAlderAar(foedselsdato)) {
+        val sisteAlderAar = maxOf(sluttAlderAar(foedselsdato), startAlderAar + MINSTE_ANTALL_AARSPERIODER - 1)
+
+        for (alderAar in startAlderAar..sisteAlderAar) {
             beloepPeriode(foedselsdato, alderAar, resultatListe).let {
                 simulertAlderspensjon.addPensjonsperiode(pensjonPeriode(alderAar, it.beloep, it.maanedsutbetalinger))
             }
@@ -445,6 +447,8 @@ class SimuleringResultPreparer(
         normalderService.opptjeningMaxAlderAar(foedselsdato) + OPPTJENING_ETTERSLEP_ANTALL_AAR
 
     private companion object {
+        private const val MINSTE_ANTALL_AARSPERIODER = 10
+
         // TODO: Reconsider necessity for this
         private fun forceKap19OutputIfSimulerForTp(kravhode: Kravhode, spec: SimuleringSpec) {
             if (kravhode.regelverkTypeEnum == RegelverkTypeEnum.N_REG_N_OPPTJ && spec.simulerForTp) {

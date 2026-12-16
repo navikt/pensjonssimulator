@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus
 
 @JsonInclude(NON_NULL)
 data class SimuleringResultDto(
-    @field:Schema(description = "Prognosert alderspensjon for hvert år")
+    @field:Schema(description = "Prognosert alderspensjon per år, med minst ti årsperioder når alderspensjon er simulert")
     @field:NotNull
     val alderspensjonListe: List<AlderspensjonDto>,
 

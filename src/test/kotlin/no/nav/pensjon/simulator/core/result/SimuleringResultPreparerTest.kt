@@ -180,7 +180,38 @@ class SimuleringResultPreparerTest : FunSpec({
             alderspensjonBeregningResultatListe = mutableListOf(beregningsresultat)
         )
 
-        preparer.opprettOutput(spec).alderspensjon!!.pensjonPeriodeListe.isNotEmpty() shouldBe true
+        preparer.opprettOutput(spec).alderspensjon!!.pensjonPeriodeListe.map { it.alderAar } shouldBe (67..77).toList()
+    }
+
+    test("opprettOutput creates ten pensjonsperioder with amounts when first uttak is at age 78") {
+        val opptjeningAdder = mockk<SimulertOpptjeningAdder>(relaxed = true)
+        val normalderService = mockk<NormertPensjonsalderService>()
+        val time = mockk<Time>()
+        val preparer = SimuleringResultPreparer(opptjeningAdder, normalderService, time)
+
+        val foedselsdato = LocalDate.of(1950, 3, 15)
+        val foersteUttakDato = LocalDate.of(2028, 4, 1)
+
+        every { normalderService.normalder(foedselsdato) } returns Alder(67, 0)
+        every { normalderService.normertPensjoneringsdato(foedselsdato) } returns LocalDate.of(2017, 4, 1)
+        every { normalderService.opptjeningMaxAlderAar(foedselsdato) } returns 75
+        every { time.today() } returns LocalDate.of(2026, 12, 16)
+
+        val beregningsresultat = BeregningsResultatAlderspensjon2011().apply {
+            virkFomLd = foersteUttakDato
+            pensjonUnderUtbetaling = PensjonUnderUtbetaling().apply {
+                totalbelopNetto = 20000
+            }
+        }
+
+        val spec = resultPreparerSpec(
+            foedselsdato = foedselsdato,
+            foersteUttakDato = foersteUttakDato,
+            alderspensjonBeregningResultatListe = mutableListOf(beregningsresultat)
+        )
+
+        val perioder = preparer.opprettOutput(spec).alderspensjon!!.pensjonPeriodeListe
+        perioder.map { it.alderAar to it.beloep } shouldBe (78..87).map { it to 240000 }
     }
 
     test("opprettOutput handles forrige alderspensjon beregningsresultat") {

@@ -70,27 +70,6 @@ jobs:
           IMAGE: ${{ needs.build.outputs.image }}
           RESOURCE: .nais/deploy-dev.yml,.nais/deploy-q1.yml,.nais/unleash-apitoken-dev.yaml
 
-  deploy-krakend-config-dev:
-    name: Deploy KrakenD config to dev
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 'sandbox'
-      - name: Deploy KrakenD config
-        uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
-        env:
-          CLUSTER: dev-gcp
-          RESOURCE: .nais/api/krakend-dev.yaml
-      - name: Deploy API endpoints config
-        uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7 # v3
-        env:
-          CLUSTER: dev-gcp
-          RESOURCE: .nais/api/apiendpoints.yaml
-
   run-end-to-end-tester-dev:
     name: Run end-to-end tests
     needs: [ deploy-sandbox ]

@@ -299,47 +299,6 @@ data:
           "timeout": "60s"
         },
         {
-          "endpoint": "/pensjonssimulator/v0/simuler-folketrygdberegnet-afp",
-          "method": "POST",
-          "output_encoding": "no-op",
-          "input_headers": [
-            "Authorization",
-            "Content-Type",
-            "X-Request-Id",
-            "Nav-Call-Id"
-          ],
-          "extra_config": {
-            "auth/validator": {
-              "operation_debug": false,
-              "alg": "RS256",
-              "cache": true,
-              "jwk_url": "https://test.maskinporten.no/jwk",
-              "issuer": "https://test.maskinporten.no/",
-              "scopes": [
-                "nav:pensjonssimulator:simulering",
-                "nav:pensjon/simulering.read"
-              ],
-              "scopes_key": "scope"
-            },
-            "qos/ratelimit/router": {
-              "max_rate": 400,
-              "client_max_rate": 200,
-              "every": "60s"
-            }
-          },
-          "backend": [
-            {
-              "method": "POST",
-              "host": [
-                "http://pensjonssimulator"
-              ],
-              "url_pattern": "/api/v0/simuler-folketrygdberegnet-afp",
-              "encoding": "no-op"
-            }
-          ],
-          "timeout": "60s"
-        },
-        {
           "endpoint": "/pensjonssimulator/v1/tidligst-mulig-uttak",
           "method": "POST",
           "output_encoding": "no-op",

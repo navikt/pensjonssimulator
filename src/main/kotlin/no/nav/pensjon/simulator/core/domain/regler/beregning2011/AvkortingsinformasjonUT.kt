@@ -1,24 +1,25 @@
 package no.nav.pensjon.simulator.core.domain.regler.beregning2011
 
-// Copied from pensjon-regler-api v2.4.3 2026-09-04
+// Copied from pensjon-regler-api v2.6.1 2026-12-21
 /**
  * Angir detaljer rund avkortingen av uføretrygd.
  */
 class AvkortingsinformasjonUT : AbstraktAvkortingsinformasjon() {
+
     /**
      * beløpsgrense.
      */
     var fribeløp = 0
 
     /**
-     * Fribeløpet kan ikke overstige dette beløpet
+     * Kartlegger virkår med perioder som beskriver fribeløp-faktor, grunnbeløp og oieu.
      */
-    var maksFribeløp = 0
+    var bunnfradragPeriodeListe: MutableList<BunnfradragPeriode> = mutableListOf()
 
     /**
-     * Kartlegger virkår med hvilke perioder som har bidro faktor og grunnbeløp til fribeløp.
+     * Kartlegger neste virkår med perioder som beskriver fribeløp-faktor, grunnbeløp og oieu.
      */
-    var fribeløpPeriodeListe: MutableList<FribeloepPeriode> = mutableListOf()
+    var bunnfradragPeriodeNesteÅrListe: MutableList<BunnfradragPeriode> = mutableListOf()
 
     /**
      * Sum av inntektskomponentene som ble lagt til grunn.

@@ -2,7 +2,7 @@ package no.nav.pensjon.simulator.core.domain.regler.enum
 
 import java.util.EnumMap
 
-// Aligned with pensjon-regler-api 2026-01-21
+// Aligned with pensjon-regler-api v2.6.1 2026-12-21
 // Includes logic from LandMedRettTilOpptjeningAvTrygdetidCode in PEN
 /**
  * Ref.
@@ -15,6 +15,7 @@ enum class AvtaleLandEnum(val land: LandkodeEnum, val opptjeningsrett: Boolean =
     AUS(land = LandkodeEnum.AUS), // Australia
     BEL(land = LandkodeEnum.BEL), // Belgia
     BGR(land = LandkodeEnum.BGR), // Bulgaria
+    BRA(land = LandkodeEnum.BRA), // Brasil
     CAN(land = LandkodeEnum.CAN), // Canada
     CHL(land = LandkodeEnum.CHL), // Chile
     DNK(land = LandkodeEnum.DNK, kravOmArbeid = false), // Danmark
@@ -76,7 +77,6 @@ enum class AvtaleLandEnum(val land: LandkodeEnum, val opptjeningsrett: Boolean =
         private fun map(): Map<LandkodeEnum, AvtaleLandEnum> {
             val rettVedLand: MutableMap<LandkodeEnum, AvtaleLandEnum> = EnumMap(LandkodeEnum::class.java)
 
-            @OptIn(ExperimentalStdlibApi::class)
             for (opptjeningsrettLand in entries.filter { it.opptjeningsrett }) {
                 rettVedLand[opptjeningsrettLand.land] = opptjeningsrettLand
             }

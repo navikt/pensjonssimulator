@@ -1,0 +1,27 @@
+= Lovbegreper
+
+Begreper som brukes for å referere til lover og regler (og hvilken tid disse gjelder for).
+
+== Kapittel 19
+
+Refererer til kapittel 19 i Lov om folketrygd. Kapittelets tittel er "Alderspensjon", og det omhandler "gamle" regler for alderspensjon (gjelder for personer født før 1963).
+
+== Kapittel 20
+
+Refererer til kapittel 20 i Lov om folketrygd. Kapittelets tittel er "Ny alderspensjon", og det omhandler dermed "nye" regler for alderspensjon (gjelder for personer født fra og med 1954).
+
+== AP1967
+
+"AP1967" eller "AP67" ("alderspensjon 1967") betegner reglene som gjaldt i den opprinnelige folketrygdloven, som trådte i kraft 1. januar 1967.
+
+== AP2011
+
+"AP2011" ("alderspensjon 2011") betegner nye regler for beregning av alderspensjon fra 2011. Det første mulige uttaksår for personer omfattet av dette var 2011 (året de oppnådde laveste aldergrense på 62 år).
+
+== AP2016
+
+"AP2016" ("alderspensjon 2016") betegner reglene som gjelder personer i overgangsfasen mellom 'kapittel 19'- og 'kapittel 20'-regler (såkalte "overgangskull", født 1954–1962). Det første mulige uttaksår for personer omfattet av dette var 2016 (året de oppnådde laveste aldergrense på 62 år; 1954 + 62 = 2016).
+
+== AP2025
+
+"AP2025" ("alderspensjon 2025") betegner reglene som gjelder personer kun omfattet av 'kapittel 20'-regler (født 1963 eller senere). Det første mulige uttaksår for personer omfattet av dette var 2025 (året de oppnådde laveste aldergrense på 62 år; 1963 + 62 = 2025).

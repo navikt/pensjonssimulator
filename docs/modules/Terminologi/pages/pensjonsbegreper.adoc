@@ -46,3 +46,63 @@ Beregning av pensjon gjøres ved å dele opp pensjonsløpet i perioder, der en p
 Pensjon beregnes så for hver enkelt periode, basert på et pensjonsgrunnlag som er "trimmet" slik at det kun gjelder for den aktuelle perioden.
 
 Denne "periodetrimmingen" av grunnlaget kalles _periodisering_.
+
+== Trygdetid
+
+Trygdetid er tid der man opparbeider trygderettigheter.
+
+Trygdetid kan være:
+
+* botid i et land som gir norske trygderettigheter
+* år med pensjonspoeng
+
+Trygdetid kan opparbeides fra og med 16 års alder til (ikke med) 67 års alder. Trygdetiden begrenses oppad til 40 år.
+
+=== Beregning
+
+I simulatoren beregnes trygdetid ut fra enten:
+
+* Angitte utenlandsperioder (f.o.m.–t.o.m.), eller
+* Angitt antall år i utlandet
+
+Hva som angis varierer mellom de forskjellige tjenestene som simulatoren tilbyr.
+
+Med utenlandsperioder kan det gjøres en nøyaktig utledning av trygdetid (månedsnøyaktighet), mens med antall år kan det bare gjøres en omtrentlig utledning (årsnøyaktighet).
+
+Med månedsnøyaktighet kan det gjøres en korrekt avrunding til hele år (mindre enn 6 måneder avrundes nedover, mens 6 måneder eller mer avrundes oppover).
+
+Med årsantall får vi:
+
+* Trygdetid (antall år) = 40 – antall år utenlands
+
+Med perioder får vi:
+
+* Trygdetid (antall år, måneder, dager) = Max opptjeningsperiode – periode 1. januar til fødselsdato – samlet utenlandsopphold
+* Endelig trygdetid (antall år) = Trygdetid (antall år, måneder, dager) avrundet til hele år og begrenset oppad til 40 år
+
+Max opptjeningsperiode = 67 år – 16 år = 51 år 0 måneder
+
+Som eksempel, anta:
+
+* Fødselsdato: 1960-06-15
+* Utenlandsopphold 1: 1990-01-01 t.o.m. 1999-12-31 (dvs. 10 år)
+* Utenlandsopphold 2: 2005-02-15 t.o.m. 2007-04-30 (dvs. 2 år 2 måneder 15 dager)
+
+Da blir:
+
+* Periode 1. januar til fødselsdato = f.o.m. 1960-01-01 t.o.m. 1960-06-14 (dvs. 5 måneder 14 dager)
+* Samlet utenlandsopphold = 12 år 2 måneder 15 dager
+
+Trygdetid = (51 år 0 md 0 dager) – (0 år 5 md 14 dager) – (12 år 2 md 15 dager) = 38 år 4 md 2 dager -> avrundet til 38 år
+
+=== Viktige grenser
+
+* 40 års trygdetid kreves for å få full grunnpensjon og tilleggspensjon i.h.t. 'kapittel 19'-regler
+* 40 års trygdetid kreves for å få full garantipensjon i.h.t. 'kapittel 20'-regler
+* 5 års trygdetid kreves fra 2021 for å få grunnpensjon og tilleggspensjon i.h.t. 'kapittel 19'-regler
+* 5 års trygdetid kreves å få garantipensjon i.h.t. 'kapittel 20'-regler
+* 3 års trygdetid krevdes før 2021 for å få grunnpensjon og tilleggspensjon i.h.t. 'kapittel 19'-regler
+
+== Overgangskull
+
+Overgangskull betegner personkullene som er i overgangen mellom 'kapittel 19'- og 'kapittel 20'-regler. Dette er personer født fra og med 1954 til og med 1962. Ett års senere fødselsdato medfører 10 prosentpoeng mindre pensjon i.h.t. 'kapittel 19' og 10 prosentpoeng mer i.h.t. 'kapittel 20'.

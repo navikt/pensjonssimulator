@@ -28,6 +28,33 @@ Anta at fødselstidspunket er kl 12 på fødselsdatoen og at uttakstidspunktet e
 
 Da ser vi at det vil mangle en halv dag (12 timer) på at vedkommnende fyller 62 år og 1 måned. Alderen blir derfor fortsatt 62 år og 0 måneder på uttakstidspunktet, og tvetydigheten er fjernet.
 
+=== Startalder og sluttalder
+
+Det er ofte behov for å kunne beskrive en tidsperiode i form av start- og sluttalder (alder i form av antall år og måneder fra en persons fødselsdato).
+
+For å få et samsvar mellom periodelengdene indikert ved hhv. datoer og aldre, benyttes følgende antagelser:
+
+* Fødselstidspunkt er kl 12.00 på fødselsdatoen
+* Periodens start er kl 00.00 på startdatoen
+* Periodens slutt er kl 23.59 på sluttdatoen
+
+==== Eksempel
+
+Anta:
+
+* Fødselsdato: 1960-01-01 (kl 12.00)
+* Periodestart: 2030-03-01 (kl 00.00)
+* Periodeslutt: 2031-05-31 (kl 23.59)
+
+Da får vi:
+
+* Startalder: 70 år 1 md 27 dager 12 timer ≈ 70 år 1 md
+* Sluttalder: 71 år 4 md 30 dager 11 timer ≈ 71 år 4 md
+
+Perioden kan da angis som "fra og med 70 år 1 md til (ikke med) 71 år 4 md"
+
+Ved å bruke "til (ikke med)" for sluttalder blir det samsvar mellom periodelengdene ved at både den datobaserte og den aldersbaserts angivelsen indikerer samme lengde (i dette tilfellet 1 år og 3 måneder).
+
 == Søker
 
 Pensjon simuleres for en gitt person, som betegnes som "søker" (simuleringen kan anses som en "saksbehandling" av en fiktiv søknad om pensjon).
@@ -43,3 +70,15 @@ Ektefelle/partner/samboer betegnes med "EPS".
 Dersom personens EPS er død, kan det medføre rett til tilleggsytelser (gjenlevenderett).
 
 Den avdøde personen betegnes med "avdød".
+
+== Sivilstand
+
+En persons stilling etter ekteskapsloven (ugift, gift, enke/enkemann, skilt, separert, registrert partner, separert partner, skilt partner og gjenlevende partner). Sivilstand omfatter ikke samboer. Sivilstand er registrert i Folkeregisteret.
+
+== Sivilstatus
+
+Betegner i utgangspunktet det samme som sivilstand, men inkluderer også samboerskap (status 'samboer'). Sivilstatus er en uoffisiell status, som ikke er registrert i Folkeregisteret, men som har betydning for en persons pensjonsberegning.
+
+== Medboerstatus
+
+Betegner hvordan en person er relatert til en annen person med samme bopæl.
